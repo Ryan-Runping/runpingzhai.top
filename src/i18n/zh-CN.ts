@@ -1,0 +1,326 @@
+export const zhCN = {
+  // ===== Header =====
+  'header.brand': '趣课堂',
+  'header.subtitle': 'K12课堂互动游戏平台',
+  'header.nav.games': '游戏中心',
+  'header.nav.about': '关于我们',
+
+  // ===== Footer =====
+  'footer.brand': '趣课堂',
+  'footer.tagline': '— 让每一堂课都精彩',
+  'footer.copyright': '趣课堂 · 专为K12教师打造',
+
+  // ===== FilterBar =====
+  'filter.search': '搜索游戏名称...',
+  'filter.subject': '学科',
+  'filter.grade': '年级',
+  'filter.category': '类型',
+
+  // ===== HomePage =====
+  'home.hero.title.prefix': '让每一堂课都',
+  'home.hero.title.highlight': ' 活起来',
+  'home.hero.desc': '精选 {count} 款课堂互动游戏，覆盖语数英理各学科，选好模板直接投影，全班一起玩！',
+  'home.empty.text': '没有找到匹配的游戏',
+  'home.empty.clear': '清除筛选条件',
+
+  // ===== GameDetailPage =====
+  'detail.breadcrumb.home': '游戏中心',
+  'detail.notfound.text': '游戏不存在',
+  'detail.notfound.link': '返回首页',
+  'detail.filter.subject': '学科',
+  'detail.filter.grade': '年级',
+  'detail.create.custom': '创建自定义题库',
+  'detail.bank.title': '选择题库开始游戏',
+  'detail.bank.custom': '自定义',
+  'detail.bank.count': '{count} 道题目',
+  'detail.bank.play': '开始游戏',
+  'detail.bank.edit': '编辑题库',
+  'detail.bank.delete': '删除题库',
+  'detail.bank.confirmDelete': '确定要删除自定义题库「{name}」吗？\n此操作不可撤销。',
+  'detail.bank.empty': '暂无匹配的题库',
+
+  // ===== GamePlayPage =====
+  'play.notfound': '题库或游戏不存在',
+  'play.back': '返回首页',
+  'play.unknown': '未知游戏类型',
+
+  // ===== GameHeader =====
+  'game.exit': '退出游戏',
+  'game.score': '得分',
+  'game.fullscreen.exit': '退出全屏 (F11)',
+  'game.fullscreen.enter': '投影全屏 (F11)',
+
+  // ===== GameResultScreen =====
+  'result.msg.perfect': '太棒了！完美表现！',
+  'result.msg.good': '很不错！继续加油！',
+  'result.msg.ok': '还可以，再试试看！',
+  'result.msg.low': '别灰心，再来一次！',
+  'result.time.min': '{min}分{sec}秒',
+  'result.time.sec': '{sec}秒',
+  'result.title': '{name} 结束',
+  'result.score': '得分',
+  'result.accuracy': '正确率',
+  'result.correct': '答对',
+  'result.time': '用时',
+  'result.restart': '再来一次',
+  'result.back': '返回',
+
+  // ===== Game common =====
+  'game.correct': '🎉 正确！',
+  'game.wrong.retry': '❌ 再试试！',
+  'game.clear': '↩ 清除重来',
+  'game.hint': '提示',
+  'game.hint.with': '💡 提示：{hint}',
+  'game.hint.click': '需要提示？点这里',
+  'game.submit': '确认',
+  'game.input.placeholder': '输入你的答案...',
+  'game.next': '下一题 →',
+  'game.viewResult': '查看结果',
+  'game.correct.answer': '🎉 回答正确！',
+  'game.wrong.answer': '😅 正确答案是：{answer}',
+
+  // ===== AnagramGame =====
+  // uses game.correct, game.wrong.retry, game.clear, game.hint
+
+  // ===== BalloonPopGame =====
+  'balloon.correct': '🎉 砰！答对了！',
+  'balloon.wrong': '💨 飘走了... 答案是：{answer}',
+
+  // ===== BombGame =====
+  'bomb.exploded': '炸弹爆炸了！',
+  'bomb.hint': '答对 +5秒 ⏰ | 答错 -5秒 ⚠️ | 倒计时归零炸弹爆炸 💥',
+
+  // ===== FillBlankGame =====
+  // uses game.submit, game.input.placeholder, game.hint.with, game.hint.click, game.correct.answer, game.wrong.answer, game.next, game.viewResult
+
+  // ===== GroupSortGame =====
+  'group.instruction': '先点击下方项目，再点击对应的分类框',
+  'group.correct': '✓ 正确！',
+  'group.wrong': '✗ 分类错误',
+  'group.pickItem': '点击选择一个项目：',
+
+  // ===== HangmanGame =====
+  'hangman.lives': '剩余机会',
+  'hangman.correct': '🎉 猜对了！',
+  'hangman.wrong': '😵 没猜出来... 答案是：{word}',
+
+  // ===== MazeChaseGame =====
+  'maze.question': '🎯 找到正确答案：{question}',
+  'maze.instruction': '用方向键或 WASD 移动，触碰答案方块',
+  'maze.correct': '🎯 抓到正确答案！',
+  'maze.timeout': '⏰ 时间到！',
+  'maze.wrong': '💥 撞到错误答案... 正确答案是：{answer}',
+
+  // ===== MemoryCardsGame =====
+  'memory.moves': '步数: {moves}',
+  'memory.instruction': '翻开两张牌，找到匹配的一对！',
+
+  // ===== QuizGame =====
+  'quiz.streak': '🔥 {streak}连击',
+
+  // ===== SentenceOrderGame =====
+  'sentence.instruction': '点击下方词语，按正确顺序排列成完整的句子',
+  'sentence.placeholder': '点击下方词语开始排列...',
+  'sentence.wrong': '❌ 正确顺序：{order}',
+
+  // ===== SpeedMatchGame =====
+  'speed.streak': '🔥 连击 ×{streak}',
+  'speed.term': '术语',
+  'speed.definition': '释义',
+  'speed.match': '✅ 匹配',
+  'speed.noMatch': '❌ 不匹配',
+
+  // ===== SpinWheelGame =====
+  'spin.spinning': '转动中...',
+  'spin.start': '开始转！',
+  'spin.showAnswer': '点击查看答案',
+
+  // ===== TreasureBoxGame =====
+  'treasure.instruction': '点击宝箱，回答问题赢取积分！💰',
+  'treasure.points': '{points}分',
+  'treasure.wrong': '❌ 答案是：{answer}',
+
+  // ===== TrueFalseGame =====
+  'truefalse.true': '正确',
+  'truefalse.false': '错误',
+
+  // ===== WhackAMoleGame =====
+  'whack.instruction': '快速点击正确答案！',
+  'whack.find': '找到：',
+  'whack.correct': '太棒了！+15',
+  'whack.wrong': '打错了！-5',
+
+  // ===== WordSearchGame =====
+  'wordsearch.findWords': '找到以下单词：',
+  'wordsearch.clear': '清除选择',
+  'wordsearch.selected': '已选 {count} 格：{letters}',
+
+  // ===== CustomBankEditorPage =====
+  'editor.notfound': '游戏不存在',
+  'editor.back': '返回首页',
+  'editor.alert.title': '请输入题库名称',
+  'editor.alert.questions': '请至少添加一道题目',
+  'editor.defaultDesc': '{title} - 自定义题库',
+  'editor.success': '保存成功！',
+  'editor.success.redirect': '正在返回游戏页面...',
+  'editor.breadcrumb.home': '游戏中心',
+  'editor.breadcrumb.edit': '编辑题库',
+  'editor.breadcrumb.create': '创建自定义题库',
+  'editor.title.edit': '编辑自定义题库',
+  'editor.title.create': '创建自定义题库',
+  'editor.subtitle': '为「{name}」创建你自己的题目内容，游戏玩法保持不变',
+  'editor.section.basic': '📋 基本信息',
+  'editor.label.name': '题库名称 *',
+  'editor.placeholder.name': '例如：Unit 3 单词测试',
+  'editor.label.desc': '描述（可选）',
+  'editor.placeholder.desc': '简短描述这个题库的内容',
+  'editor.label.subject': '学科',
+  'editor.label.grade': '年级',
+  'editor.section.questions': '✏️ 题目内容',
+  'editor.questions.count': '({count} 道)',
+  'editor.btn.add': '添加题目',
+  'editor.empty': '还没有题目，点击「添加题目」开始创建',
+  'editor.question.num': '第 {n} 题',
+  'editor.question.copy': '复制此题',
+  'editor.question.delete': '删除此题',
+  'editor.btn.addMore': '+ 继续添加题目',
+  'editor.btn.cancel': '取消',
+  'editor.questions.total': '{count} 道题目',
+  'editor.btn.saving': '保存中...',
+  'editor.btn.save': '💾 保存题库',
+  'editor.unsupported': '不支持的游戏类型',
+  // Editor form labels
+  'editor.quiz.question': '问题',
+  'editor.quiz.questionPH': "输入问题，例如：'苹果'的英文是什么？",
+  'editor.quiz.options': '选项（4个）',
+  'editor.quiz.optionPH': '选项 {letter}',
+  'editor.quiz.setCorrect': '设为正确答案',
+  'editor.quiz.correctHint': '点击 ✓ 标记正确答案，当前：选项 {letter}',
+  'editor.quiz.explanation': '解析（可选）',
+  'editor.quiz.explanationPH': '答案解析',
+  'editor.spin.label': '转盘标签（显示在扇区上）',
+  'editor.spin.labelPH': '例如：颜色、动物',
+  'editor.spin.question': '问题',
+  'editor.spin.questionPH': '转到此项后显示的问题',
+  'editor.spin.answer': '参考答案',
+  'editor.spin.answerPH': '参考答案',
+  'editor.whack.target': '正确答案（要打的地鼠）',
+  'editor.whack.distractors': '干扰项（用逗号分隔，至少3个）',
+  'editor.whack.count': '当前 {count} 个干扰项',
+  'editor.memory.front': '卡片正面',
+  'editor.memory.back': '卡片配对',
+  'editor.treasure.question': '问题',
+  'editor.treasure.questionPH': '输入问题',
+  'editor.treasure.answer': '答案',
+  'editor.treasure.answerPH': '正确答案',
+  'editor.treasure.hint': '提示（可选）',
+  'editor.treasure.hintPH': '给学生的提示',
+  'editor.treasure.points': '分值',
+  'editor.anagram.word': '正确单词（学生需要拼出的）',
+  'editor.anagram.desc': '字母会被打乱，学生需要拖拽排出正确顺序',
+  'editor.anagram.hint': '提示',
+  'editor.anagram.hintPH': '给学生的提示，例如：一种红色的水果 🍎',
+  'editor.sentence.order': '正确的词语顺序（用 / 分隔每个词）',
+  'editor.sentence.preview': '预览：',
+  'editor.sentence.empty': '（未输入）',
+  'editor.sentence.hint': '提示（可选）',
+  'editor.sentence.hintPH': '给学生的中文翻译提示',
+  'editor.group.num': '分组 {n}',
+  'editor.group.delete': '删除',
+  'editor.group.itemsPH': '该组的项目，用逗号分隔',
+  'editor.group.itemCount': '当前 {count} 个项目',
+  'editor.group.add': '+ 添加分组',
+  'editor.truefalse.statement': '陈述句',
+  'editor.truefalse.statementPH': '例如：地球是太阳系中最大的行星',
+  'editor.truefalse.isTrue': '这个陈述是否正确？',
+  'editor.truefalse.true': '⭕ 正确',
+  'editor.truefalse.false': '❌ 错误',
+  'editor.truefalse.explanation': '解析（可选）',
+  'editor.truefalse.explanationPH': '为什么正确/错误',
+  'editor.fillblank.sentence': '句子（用 ___ 表示空白处）',
+  'editor.fillblank.answer': '正确答案',
+  'editor.fillblank.hint': '提示（可选）',
+  'editor.fillblank.hintPH': '第三人称单数',
+  'editor.balloon.question': '问题',
+  'editor.balloon.questionPH': "例如：'红色'的英文是？",
+  'editor.balloon.correct': '正确答案',
+  'editor.balloon.wrong': '错误答案（用逗号分隔，至少3个）',
+  'editor.maze.question': '问题',
+  'editor.maze.questionPH': "例如：'猫'的英文？",
+  'editor.maze.correct': '正确答案',
+  'editor.maze.wrong': '错误答案（用逗号分隔，至少3个）',
+  'editor.hangman.word': '单词（学生需要猜出的）',
+  'editor.hangman.hint': '提示',
+  'editor.hangman.hintPH': '最大的陆地动物 🐘',
+  'editor.hangman.category': '类别（可选）',
+  'editor.hangman.categoryPH': '动物',
+  'editor.wordsearch.words': '单词列表（用逗号分隔，建议6-8个）',
+  'editor.wordsearch.count': '当前 {count} 个单词',
+  'editor.wordsearch.hint': '提示（可选）',
+  'editor.wordsearch.hintPH': '都是水果哦 🍎',
+  'editor.speed.term': '术语',
+  'editor.speed.definition': '释义/配对',
+  'editor.bomb.question': '问题',
+  'editor.bomb.questionPH': '输入问题',
+  'editor.bomb.options': '选项（4个）',
+  'editor.bomb.time': '限时（秒）',
+
+  // ===== Game type hints =====
+  'hint.quiz': '💡 知识竞答：每道题 4 个选项，学生选择正确答案。适合词汇测试、知识问答等。',
+  'hint.spin-wheel': '💡 幸运转盘：转盘上显示标签，转到后弹出问题和参考答案。适合口语练习、课堂互动。',
+  'hint.whack-a-mole': '💡 打地鼠：屏幕出现多个选项，学生快速点击正确的那个。适合单词辨认、速算练习。',
+  'hint.memory-cards': '💡 记忆翻牌：每对卡片包含正面和配对内容，翻牌找到匹配对。适合中英文配对、上下句配对。',
+  'hint.treasure-box': '💡 开宝箱：学生输入答案来打开宝箱获得分数。适合填空题、简答题。',
+  'hint.anagram': '💡 字母排序：字母被打乱，学生拖拽排出正确单词。适合英语单词拼写练习。',
+  'hint.sentence-order': '💡 句子排序：词语被打乱顺序，学生拖拽排列成正确句子。适合语法练习。',
+  'hint.group-sort': '💡 分组归类：多个项目需要拖入对应分组。适合分类练习、概念归纳。',
+  'hint.true-false': '💡 判断正误：给出一个陈述句，学生判断正确还是错误。适合概念辨析和快速复习。',
+  'hint.fill-blank': '💡 填空挑战：句子中有空白处，学生输入正确答案。用 ___ 表示空位。',
+  'hint.balloon-pop': '💡 气球爆破：多个气球带有答案，学生点击正确答案的气球。趣味性强。',
+  'hint.maze-chase': '💡 迷宫追逐：学生操控角色在网格中追逐正确答案方块。支持键盘和触摸操作。',
+  'hint.hangman': '💡 猜词游戏：经典猜字母游戏，输入单词和提示即可。适合英语或拼音学习。',
+  'hint.word-search': '💡 单词搜索：在字母矩阵中找出隐藏的单词。一道题包含多个单词。',
+  'hint.speed-match': '💡 速度配对：快速判断闪现的术语和释义是否匹配。每道题包含一个术语和对应释义。',
+  'hint.bomb-game': '💡 炸弹拆除：限时选择题，答对加时间，答错减时间。4 个选项，可设置每题时间限制。',
+
+  // ===== Game template names & descriptions =====
+  'game.quiz.name': '知识竞答',
+  'game.quiz.desc': '经典选择题模式，点击正确答案得分，支持倒计时和连击加分',
+  'game.spin-wheel.name': '幸运转盘',
+  'game.spin-wheel.desc': '转盘随机选题或选人，适合课堂抽问和随机互动环节',
+  'game.whack-a-mole.name': '打地鼠',
+  'game.whack-a-mole.desc': '地鼠弹出显示内容，快速点击正确答案，锻炼反应速度',
+  'game.memory-cards.name': '记忆翻牌',
+  'game.memory-cards.desc': '翻开两张牌找配对，训练记忆力和知识关联能力',
+  'game.treasure-box.name': '开宝箱',
+  'game.treasure-box.desc': '点击宝箱打开随机题目，答对获得宝物积分，充满惊喜',
+  'game.anagram.name': '字母排序',
+  'game.anagram.desc': '拖拽打乱的字母拼成正确单词，提升拼写能力',
+  'game.sentence-order.name': '句子排序',
+  'game.sentence-order.desc': '将打乱的词语拖拽排列成正确的句子，练习语法和语序',
+  'game.group-sort.name': '分组归类',
+  'game.group-sort.desc': '将物品拖进正确的分类框，训练归纳总结能力',
+  'game.true-false.name': '判断正误',
+  'game.true-false.desc': '快速判断陈述句是否正确，考验知识的准确记忆',
+  'game.fill-blank.name': '填空挑战',
+  'game.fill-blank.desc': '阅读句子填入正确答案，适合巩固核心知识点',
+  'game.balloon-pop.name': '气球爆破',
+  'game.balloon-pop.desc': '点击载有正确答案的气球将其戳破，错误气球会飘走',
+  'game.maze-chase.name': '迷宫追逐',
+  'game.maze-chase.desc': '操控角色在迷宫中追逐正确答案，躲避错误选项',
+  'game.hangman.name': '猜词游戏',
+  'game.hangman.desc': '逐个猜字母拼出隐藏单词，错6次即失败的经典游戏',
+  'game.word-search.name': '单词搜索',
+  'game.word-search.desc': '在字母矩阵中找出隐藏的单词，锻炼观察力和词汇量',
+  'game.speed-match.name': '速度配对',
+  'game.speed-match.desc': '快速判断闪现的术语和定义是否匹配，比拼反应速度',
+  'game.bomb-game.name': '炸弹拆除',
+  'game.bomb-game.desc': '限时答题拆除炸弹，答错加速倒计时，紧张刺激！',
+
+  // ===== Language toggle =====
+  'lang.toggle': '中/EN',
+
+  // ===== Index HTML =====
+  'html.title': '趣课堂 - K12课堂互动游戏平台',
+  'html.desc': '专为K12教师打造的课堂互动游戏平台，选模板、选题库、一键投影，让课堂活起来！',
+} as const

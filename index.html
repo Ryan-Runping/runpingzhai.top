@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>趣课堂 - K12课堂互动游戏平台</title>
+    <meta name="description" content="专为K12教师打造的课堂互动游戏平台，选模板、选题库、一键投影，让课堂活起来！" />
+    <!-- 字体已本地化：依赖系统预装的 Noto Sans SC / 思源黑体，避免加载被墙的 Google Fonts -->
+    <script>
+      // Sync lang from localStorage before React hydrates
+      (function() {
+        var lang = localStorage.getItem('site-lang');
+        if (lang === 'en') {
+          document.documentElement.lang = 'en';
+          document.title = 'Claw - K12 Interactive Classroom Games';
+          var meta = document.querySelector('meta[name="description"]');
+          if (meta) meta.content = 'An interactive game platform for K12 teachers — pick a template, load a question bank, and project to screen. Making learning fun!';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
