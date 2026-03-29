@@ -39,9 +39,9 @@ export default function GameCard({ game, index }: Props) {
               {gameName}
             </h3>
             <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${
-              game.category === '竞技' || game.category === 'competitive'
+              (game.category as string) === '竞技' || (game.category as string) === 'competitive'
                 ? 'bg-red-50 text-red-600'
-                : game.category === '练习' || game.category === 'practice'
+                : (game.category as string) === '练习' || (game.category as string) === 'practice'
                 ? 'bg-blue-50 text-blue-600'
                 : 'bg-amber-50 text-amber-600'
             }`}>

@@ -61,7 +61,7 @@ app.use('/api/banks', banksRoutes)
 app.use('/api/health', healthRoutes)
 
 // ==================== 404 处理 ====================
-app.use('/api/*', (_req, res) => {
+app.use('/api/{*path}', (_req, res) => {
   res.status(404).json({ error: '接口不存在' })
 })
 

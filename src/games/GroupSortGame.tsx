@@ -42,7 +42,7 @@ export default function GroupSortGame({ bank, game, onExit }: GameProps) {
   const [placedItems, setPlacedItems] = useState<Set<string>>(new Set())
   const [selectedItem, setSelectedItem] = useState<string | null>(null)
   const [score, setScore] = useState(0)
-  const [mistakes, setMistakes] = useState(0)
+  const [_mistakes, setMistakes] = useState(0)
   const [finished, setFinished] = useState(false)
   const [startTime, setStartTime] = useState(Date.now())
   const [feedback, setFeedback] = useState<{ text: string; type: 'correct' | 'wrong' } | null>(null)
