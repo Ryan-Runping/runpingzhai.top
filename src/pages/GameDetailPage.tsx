@@ -1,11 +1,13 @@
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import { AlertCircle, Inbox } from 'lucide-react'
 import { gameTemplates } from '../data/gameTemplates'
 import { getQuestionBanksByGameType } from '../data/questionBanks'
 import { useState, useCallback } from 'react'
 import { isCustomBank, deleteCustomBank } from '../utils/customBankStorage'
 import type { Subject, GradeLevel } from '../types'
 import { useLanguage } from '../i18n/LanguageContext'
+import GameIcon from '../components/GameIcon'
 
 export default function GameDetailPage() {
   const { gameId } = useParams()
@@ -22,7 +24,7 @@ export default function GameDetailPage() {
   if (!game) {
     return (
       <div className="text-center py-20">
-        <span className="text-6xl mb-4 block">😵</span>
+        <AlertCircle className="mx-auto mb-4 text-gray-300" size={56} />
         <p className="text-lg text-gray-600 mb-4">{t('detail.notfound.text')}</p>
         <Link to="/" className="text-blue-600 hover:underline">{t('detail.notfound.link')}</Link>
       </div>
@@ -70,7 +72,7 @@ export default function GameDetailPage() {
         <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full" />
         <div className="absolute -bottom-12 -left-12 w-48 h-48 bg-white/10 rounded-full" />
         <div className="relative z-10 flex items-start gap-6">
-          <span className="text-7xl drop-shadow-lg">{game.icon}</span>
+          <span className="text-white drop-shadow-lg"><GameIcon gameId={game.id} size={64} strokeWidth={1.5} /></span>
           <div className="flex-1">
             <h1 className="text-3xl font-bold mb-2">{gameName}</h1>
             <p className="text-white/80 text-lg mb-4">{gameDesc}</p>
@@ -130,6 +132,8 @@ export default function GameDetailPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {banks.map((bank, i) => {
             const custom = isCustomBank(bank.id)
+            const bankTitle = custom ? bank.title : (t(`bank.${bank.id}.title`) !== `bank.${bank.id}.title` ? t(`bank.${bank.id}.title`) : bank.title)
+            const bankDesc = custom ? bank.description : (t(`bank.${bank.id}.desc`) !== `bank.${bank.id}.desc` ? t(`bank.${bank.id}.desc`) : bank.description)
             return (
               <motion.div
                 key={bank.id}
@@ -148,14 +152,14 @@ export default function GameDetailPage() {
                 )}
                 <div className="flex items-center justify-between mb-2">
                   <h3 className="font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">
-                    {bank.title}
+                    {bankTitle}
                   </h3>
                   <div className="flex items-center gap-2">
                     <span className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-md">{d(bank.subject)}</span>
                     <span className="text-xs bg-green-50 text-green-600 px-2 py-0.5 rounded-md">{d(bank.gradeLevel)}</span>
                   </div>
                 </div>
-                <p className="text-sm text-gray-500 mb-3">{bank.description}</p>
+                <p className="text-sm text-gray-500 mb-3">{bankDesc}</p>
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-gray-400">{t('detail.bank.count').replace('{count}', String(bank.questionCount))}</span>
                   <div className="flex items-center gap-2">
@@ -171,7 +175,7 @@ export default function GameDetailPage() {
                           </svg>
                         </button>
                         <button
-                          onClick={() => handleDeleteBank(bank.id, bank.title)}
+                          onClick={() => handleDeleteBank(bank.id, bankTitle)}
                           className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
                           title={t('detail.bank.delete')}
                         >
@@ -195,7 +199,7 @@ export default function GameDetailPage() {
         </div>
       ) : (
         <div className="text-center py-12 text-gray-400">
-          <span className="text-4xl block mb-2">📭</span>
+          <Inbox className="mx-auto mb-2 text-gray-300" size={40} />
           {t('detail.bank.empty')}
         </div>
       )}

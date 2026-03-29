@@ -1,7 +1,9 @@
 import { useState, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { PartyPopper } from 'lucide-react'
 import type { GameProps } from './types'
 import type { SpinWheelItem } from '../types'
+import GameHeader from './GameHeader'
 import { useLanguage } from '../i18n/LanguageContext'
 
 export default function SpinWheelGame({ bank, game, onExit }: GameProps) {
@@ -46,21 +48,14 @@ export default function SpinWheelGame({ bank, game, onExit }: GameProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50">
-      {/* 头部 */}
-      <div className="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-40">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button onClick={onExit} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-            <span className="text-2xl">{game.icon}</span>
-            <span className="font-semibold text-gray-800">{gameName}</span>
-          </div>
-          <span className="text-sm text-gray-500">{bank.title}</span>
-        </div>
-      </div>
+      <GameHeader
+        gameName={gameName}
+        gameId={game.id}
+        score={0}
+        current={0}
+        total={items.length}
+        onExit={onExit}
+      />
 
       <div className="max-w-4xl mx-auto px-4 py-8 flex flex-col items-center">
         {/* 转盘 */}
@@ -116,8 +111,8 @@ export default function SpinWheelGame({ bank, game, onExit }: GameProps) {
               })}
               {/* 中心圆 */}
               <circle cx="200" cy="200" r="30" fill="white" />
-              <text x="200" y="200" textAnchor="middle" dominantBaseline="middle" fontSize="20">
-                🎡
+              <text x="200" y="200" textAnchor="middle" dominantBaseline="middle" fontSize="16" fontWeight="bold" fill="#6B7280">
+                GO
               </text>
             </svg>
           </motion.div>
@@ -147,7 +142,7 @@ export default function SpinWheelGame({ bank, game, onExit }: GameProps) {
               exit={{ opacity: 0, y: -20 }}
               className="mt-8 bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center"
             >
-              <span className="text-4xl block mb-3">🎉</span>
+              <PartyPopper className="mx-auto mb-3 text-purple-500" size={40} />
               <h3 className="text-2xl font-bold text-gray-900 mb-2">
                 {selectedItem.label}
               </h3>

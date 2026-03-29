@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
+import { SearchX } from 'lucide-react'
 import GameCard from '../components/GameCard'
 import FilterBar from '../components/FilterBar'
 import { gameTemplates } from '../data/gameTemplates'
@@ -70,7 +71,7 @@ export default function HomePage() {
         </div>
       ) : (
         <div className="text-center py-20">
-          <span className="text-6xl mb-4 block">🔍</span>
+          <SearchX className="mx-auto mb-4 text-gray-300" size={56} />
           <p className="text-gray-500 text-lg">{t('home.empty.text')}</p>
           <button
             onClick={() => setFilters({ subject: '全部', gradeLevel: '全部', category: '全部', search: '' })}

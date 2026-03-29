@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Bomb, Flame, Sparkles } from 'lucide-react'
 import type { GameProps } from './types'
-import type { BombGameQuestion, GameResult } from '../types'
+import type { BombGameQuestion, GameResult, WrongAnswer } from '../types'
 import GameHeader from './GameHeader'
 import GameResultScreen from './GameResultScreen'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -17,10 +18,11 @@ export default function BombGame({ bank, game, onExit }: GameProps) {
   const [answered, setAnswered] = useState(false)
   const [finished, setFinished] = useState(false)
   const [exploded, setExploded] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [bombTime, setBombTime] = useState(0)
   const [streak, setStreak] = useState(0)
   const [shaking, setShaking] = useState(false)
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([])
 
   const currentQ = questions[currentIndex]
 
@@ -41,9 +43,9 @@ export default function BombGame({ bank, game, onExit }: GameProps) {
     if (bombTime <= 5) {
       setShaking(true)
     }
-    const timer = setTimeout(() => setBombTime(t => Math.max(0, t - 0.1)), 100)
+    const timer = setTimeout(() => setBombTime(t => Math.max(0, +(t - 0.1).toFixed(1))), 100)
     return () => clearTimeout(timer)
-  })
+  }, [answered, finished, exploded, bombTime])
 
   const handleSelect = (optionIndex: number) => {
     if (answered || exploded) return
@@ -63,6 +65,11 @@ export default function BombGame({ bank, game, onExit }: GameProps) {
       setStreak(0)
       // 答错扣时间
       setBombTime(t => Math.max(0, t - 5))
+      setWrongAnswers(prev => [...prev, {
+        question: currentQ.question,
+        userAnswer: currentQ.options[optionIndex],
+        correctAnswer: currentQ.options[currentQ.correctIndex],
+      }])
     }
 
     setTimeout(() => {
@@ -84,12 +91,19 @@ export default function BombGame({ bank, game, onExit }: GameProps) {
       correctCount,
       timeSpent: Math.round((Date.now() - startTime) / 1000),
       accuracy: Math.round((correctCount / Math.max(1, exploded ? currentIndex + 1 : questions.length)) * 100),
+      wrongAnswers,
     }
     return (
       <GameResultScreen
         result={result}
         gameName={gameName}
-        onRestart={() => window.location.reload()}
+        onRestart={() => {
+          setCurrentIndex(0); setScore(0); setCorrectCount(0);
+          setSelected(null); setAnswered(false); setFinished(false);
+          setExploded(false); setBombTime(questions[0]?.timeLimit || 15);
+          setStreak(0); setShaking(false); setWrongAnswers([]);
+          setStartTime(Date.now());
+        }}
         onExit={onExit}
       />
     )
@@ -104,7 +118,7 @@ export default function BombGame({ bank, game, onExit }: GameProps) {
           animate={{ scale: [0, 3, 2] }}
           className="text-center"
         >
-          <span className="text-[120px] block">💥</span>
+          <span className="block"><Sparkles className="text-orange-400" size={120} /></span>
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -124,7 +138,7 @@ export default function BombGame({ bank, game, onExit }: GameProps) {
     <div className="min-h-screen bg-gradient-to-br from-gray-900 to-red-950">
       <GameHeader
         gameName={gameName}
-        icon={game.icon}
+        gameId={game.id}
         score={score}
         current={currentIndex + 1}
         total={questions.length}
@@ -148,14 +162,14 @@ export default function BombGame({ bank, game, onExit }: GameProps) {
                 } : {}}
                 className="relative"
               >
-                <span className="text-8xl block">💣</span>
+                <span className="block"><Bomb className="text-white" size={80} /></span>
                 {/* 引线火花 */}
                 <motion.span
                   animate={{ opacity: [1, 0.3, 1], scale: [1, 1.3, 1] }}
                   transition={{ repeat: Infinity, duration: 0.3 }}
-                  className="absolute -top-3 right-2 text-2xl"
+                  className="absolute -top-3 right-2"
                 >
-                  🔥
+                  <Flame className="text-orange-400" size={24} />
                 </motion.span>
                 {/* 倒计时 */}
                 <div className="absolute inset-0 flex items-center justify-center">

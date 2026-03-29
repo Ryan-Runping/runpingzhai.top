@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { GameProps } from './types'
-import type { SpeedMatchQuestion, GameResult } from '../types'
+import type { SpeedMatchQuestion, GameResult, WrongAnswer } from '../types'
 import GameHeader from './GameHeader'
 import GameResultScreen from './GameResultScreen'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -16,12 +16,11 @@ export default function SpeedMatchGame({ bank, game, onExit }: GameProps) {
   const [answered, setAnswered] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
   const [finished, setFinished] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [timeLeft, setTimeLeft] = useState(60) // 60秒限时
   const [streak, setStreak] = useState(0)
   const [showFeedback, setShowFeedback] = useState(false)
-
-  const totalRounds = questions.length * 2 // 正确和错误各一半
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([])
 
   // 生成配对（一半正确，一半错误）
   const pairs = useMemo(() => {
@@ -35,8 +34,13 @@ export default function SpeedMatchGame({ bank, game, onExit }: GameProps) {
       } else {
         // 错误配对：随机拿另一个定义
         const others = questions.filter(oq => oq.term !== q.term)
-        const rand = others[Math.floor(Math.random() * others.length)]
-        result.push({ term: q.term, definition: rand?.definition || q.definition, isMatch: false })
+        if (others.length === 0) {
+          // 只有一个题目时，标记为正确配对（避免无效的假错误）
+          result.push({ term: q.term, definition: q.definition, isMatch: true })
+        } else {
+          const rand = others[Math.floor(Math.random() * others.length)]
+          result.push({ term: q.term, definition: rand.definition, isMatch: false })
+        }
       }
     })
     return result.sort(() => Math.random() - 0.5)
@@ -53,7 +57,7 @@ export default function SpeedMatchGame({ bank, game, onExit }: GameProps) {
     }
     const timer = setTimeout(() => setTimeLeft(t => t - 1), 1000)
     return () => clearTimeout(timer)
-  })
+  }, [finished, timeLeft])
 
   const handleAnswer = (userSaysMatch: boolean) => {
     if (answered || !currentPair) return
@@ -70,6 +74,11 @@ export default function SpeedMatchGame({ bank, game, onExit }: GameProps) {
     } else {
       setStreak(0)
       setTimeLeft(t => Math.max(0, t - 3)) // 答错扣3秒
+      setWrongAnswers(prev => [...prev, {
+        question: `${currentPair.term} → ${currentPair.definition}`,
+        userAnswer: userSaysMatch ? 'Match' : 'No Match',
+        correctAnswer: currentPair.isMatch ? 'Match' : 'No Match',
+      }])
     }
 
     setTimeout(() => {
@@ -90,12 +99,18 @@ export default function SpeedMatchGame({ bank, game, onExit }: GameProps) {
       correctCount,
       timeSpent: Math.round((Date.now() - startTime) / 1000),
       accuracy: Math.round((correctCount / Math.max(1, Math.min(round + 1, pairs.length))) * 100),
+      wrongAnswers,
     }
     return (
       <GameResultScreen
         result={result}
         gameName={gameName}
-        onRestart={() => window.location.reload()}
+        onRestart={() => {
+          setRound(0); setScore(0); setCorrectCount(0);
+          setAnswered(false); setIsCorrect(false); setFinished(false);
+          setTimeLeft(60); setStreak(0); setShowFeedback(false); setWrongAnswers([]);
+          setStartTime(Date.now());
+        }}
         onExit={onExit}
       />
     )
@@ -107,10 +122,10 @@ export default function SpeedMatchGame({ bank, game, onExit }: GameProps) {
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-100">
       <GameHeader
         gameName={gameName}
-        icon={game.icon}
+        gameId={game.id}
         score={score}
         current={round + 1}
-        total={totalRounds}
+        total={pairs.length}
         onExit={onExit}
       />
       <div className="max-w-md mx-auto px-4 pt-8">

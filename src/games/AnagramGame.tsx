@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { GameProps } from './types'
-import type { AnagramQuestion, GameResult } from '../types'
+import type { AnagramQuestion, GameResult, WrongAnswer } from '../types'
 import GameHeader from './GameHeader'
 import GameResultScreen from './GameResultScreen'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -15,8 +15,9 @@ export default function AnagramGame({ bank, game, onExit }: GameProps) {
   const [score, setScore] = useState(0)
   const [correctCount, setCorrectCount] = useState(0)
   const [finished, setFinished] = useState(false)
-  const [startTime] = useState(Date.now())
-  const [feedback, setFeedback] = useState<string | null>(null)
+  const [startTime, setStartTime] = useState(Date.now())
+  const [feedbackCorrect, setFeedbackCorrect] = useState(false)
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([])
 
   const currentQ = questions[currentIndex]
 
@@ -48,16 +49,21 @@ export default function AnagramGame({ bank, game, onExit }: GameProps) {
       if (answer.toUpperCase() === currentQ.word.toUpperCase()) {
         setScore(s => s + 15)
         setCorrectCount(c => c + 1)
-        setFeedback(t('game.correct'))
+        setFeedbackCorrect(true)
       } else {
-        setFeedback(t('game.wrong.retry'))
+        setFeedbackCorrect(false)
+        setWrongAnswers(prev => [...prev, {
+          question: currentQ.hint,
+          userAnswer: answer,
+          correctAnswer: currentQ.word,
+        }])
       }
 
       setTimeout(() => {
         if (currentIndex < questions.length - 1) {
           setCurrentIndex(i => i + 1)
           setSelectedLetters([])
-          setFeedback(null)
+          setFeedbackCorrect(false)
         } else {
           setFinished(true)
         }
@@ -74,7 +80,7 @@ export default function AnagramGame({ bank, game, onExit }: GameProps) {
 
   const handleClear = useCallback(() => {
     setSelectedLetters([])
-    setFeedback(null)
+    setFeedbackCorrect(false)
   }, [])
 
   if (finished) {
@@ -84,6 +90,7 @@ export default function AnagramGame({ bank, game, onExit }: GameProps) {
       correctCount,
       timeSpent: Math.round((Date.now() - startTime) / 1000),
       accuracy: (correctCount / questions.length) * 100,
+      wrongAnswers,
     }
     return (
       <GameResultScreen
@@ -95,7 +102,9 @@ export default function AnagramGame({ bank, game, onExit }: GameProps) {
           setScore(0)
           setCorrectCount(0)
           setFinished(false)
-          setFeedback(null)
+          setFeedbackCorrect(false)
+          setWrongAnswers([])
+          setStartTime(Date.now())
         }}
         onExit={onExit}
       />
@@ -106,7 +115,7 @@ export default function AnagramGame({ bank, game, onExit }: GameProps) {
     <div className="min-h-screen bg-gradient-to-br from-cyan-50 to-blue-50">
       <GameHeader
         gameName={gameName}
-        icon={game.icon}
+        gameId={game.id}
         score={score}
         current={currentIndex + 1}
         total={questions.length}
@@ -147,14 +156,14 @@ export default function AnagramGame({ bank, game, onExit }: GameProps) {
 
             {/* 反馈 */}
             <AnimatePresence>
-              {feedback && (
+              {selectedLetters.length === currentQ.word.length && (
                 <motion.p
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   exit={{ opacity: 0 }}
-                  className={`text-2xl font-bold mb-4 ${feedback.startsWith('🎉') ? 'text-green-500' : 'text-red-500'}`}
+                  className={`text-2xl font-bold mb-4 ${feedbackCorrect ? 'text-green-500' : 'text-red-500'}`}
                 >
-                  {feedback}
+                  {feedbackCorrect ? t('game.correct') : t('game.wrong.retry')}
                 </motion.p>
               )}
             </AnimatePresence>

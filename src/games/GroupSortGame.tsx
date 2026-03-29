@@ -1,7 +1,8 @@
 import { useState, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { GameProps } from './types'
-import type { GroupSortQuestion, GameResult } from '../types'
+import type { GroupSortQuestion, GameResult, WrongAnswer } from '../types'
+import GameHeader from './GameHeader'
 import GameResultScreen from './GameResultScreen'
 import { useLanguage } from '../i18n/LanguageContext'
 
@@ -43,8 +44,9 @@ export default function GroupSortGame({ bank, game, onExit }: GameProps) {
   const [score, setScore] = useState(0)
   const [mistakes, setMistakes] = useState(0)
   const [finished, setFinished] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [feedback, setFeedback] = useState<{ text: string; type: 'correct' | 'wrong' } | null>(null)
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([])
 
   const totalItems = allItems.length
 
@@ -77,6 +79,11 @@ export default function GroupSortGame({ bank, game, onExit }: GameProps) {
       // 错误
       setMistakes(m => m + 1)
       setFeedback({ text: t('group.wrong'), type: 'wrong' })
+      setWrongAnswers(prev => [...prev, {
+        question: selectedItem,
+        userAnswer: groupName,
+        correctAnswer: item.originalGroup,
+      }])
     }
 
     setSelectedItem(null)
@@ -84,13 +91,14 @@ export default function GroupSortGame({ bank, game, onExit }: GameProps) {
   }, [selectedItem, allItems, placedItems, totalItems])
 
   if (finished) {
-    const correctCount = totalItems - mistakes
+    const correctCount = placedItems.size
     const result: GameResult = {
       score,
       totalQuestions: totalItems,
-      correctCount: Math.max(0, correctCount),
+      correctCount,
       timeSpent: Math.round((Date.now() - startTime) / 1000),
       accuracy: Math.max(0, (correctCount / totalItems) * 100),
+      wrongAnswers,
     }
     return (
       <GameResultScreen
@@ -106,6 +114,8 @@ export default function GroupSortGame({ bank, game, onExit }: GameProps) {
           setMistakes(0)
           setFinished(false)
           setFeedback(null)
+          setWrongAnswers([])
+          setStartTime(Date.now())
         }}
         onExit={onExit}
       />
@@ -117,29 +127,14 @@ export default function GroupSortGame({ bank, game, onExit }: GameProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-rose-50 to-pink-50">
-      {/* 头部 */}
-      <div className="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-40">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button onClick={onExit} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-            <span className="text-2xl">{game.icon}</span>
-            <span className="font-semibold text-gray-800">{gameName}</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 bg-rose-50 px-3 py-1.5 rounded-lg">
-              <span className="text-sm text-rose-600">{t('game.score')}</span>
-              <span className="font-bold text-rose-700">{score}</span>
-            </div>
-            <div className="text-sm text-gray-500">
-              {placedItems.size} / {totalItems}
-            </div>
-          </div>
-        </div>
-      </div>
+      <GameHeader
+        gameName={gameName}
+        gameId={game.id}
+        score={score}
+        current={placedItems.size}
+        total={totalItems}
+        onExit={onExit}
+      />
 
       <div className="max-w-5xl mx-auto px-4 py-8">
         <p className="text-center text-gray-500 mb-2">{t('group.instruction')}</p>

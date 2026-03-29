@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { GameProps } from './types'
-import type { SentenceOrderQuestion, GameResult } from '../types'
+import type { SentenceOrderQuestion, GameResult, WrongAnswer } from '../types'
 import GameHeader from './GameHeader'
 import GameResultScreen from './GameResultScreen'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -15,8 +15,10 @@ export default function SentenceOrderGame({ bank, game, onExit }: GameProps) {
   const [score, setScore] = useState(0)
   const [correctCount, setCorrectCount] = useState(0)
   const [finished, setFinished] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [feedback, setFeedback] = useState<string | null>(null)
+  const [feedbackCorrect, setFeedbackCorrect] = useState(false)
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([])
 
   const currentQ = questions[currentIndex]
 
@@ -44,8 +46,15 @@ export default function SentenceOrderGame({ bank, game, onExit }: GameProps) {
         setScore(s => s + 20)
         setCorrectCount(c => c + 1)
         setFeedback(t('game.correct'))
+        setFeedbackCorrect(true)
       } else {
         setFeedback(t('sentence.wrong').replace('{order}', currentQ.correctOrder.join(' ')))
+        setFeedbackCorrect(false)
+        setWrongAnswers(prev => [...prev, {
+          question: currentQ.hint || currentQ.correctOrder.join(' '),
+          userAnswer: userOrder.join(' '),
+          correctAnswer: currentQ.correctOrder.join(' '),
+        }])
       }
 
       setTimeout(() => {
@@ -77,6 +86,7 @@ export default function SentenceOrderGame({ bank, game, onExit }: GameProps) {
       correctCount,
       timeSpent: Math.round((Date.now() - startTime) / 1000),
       accuracy: (correctCount / questions.length) * 100,
+      wrongAnswers,
     }
     return (
       <GameResultScreen
@@ -89,6 +99,8 @@ export default function SentenceOrderGame({ bank, game, onExit }: GameProps) {
           setCorrectCount(0)
           setFinished(false)
           setFeedback(null)
+          setWrongAnswers([])
+          setStartTime(Date.now())
         }}
         onExit={onExit}
       />
@@ -99,7 +111,7 @@ export default function SentenceOrderGame({ bank, game, onExit }: GameProps) {
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-purple-50">
       <GameHeader
         gameName={gameName}
-        icon={game.icon}
+        gameId={game.id}
         score={score}
         current={currentIndex + 1}
         total={questions.length}
@@ -150,7 +162,7 @@ export default function SentenceOrderGame({ bank, game, onExit }: GameProps) {
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   exit={{ opacity: 0 }}
-                  className={`text-xl font-bold mb-4 ${feedback.startsWith('🎉') ? 'text-green-500' : 'text-red-500'}`}
+                  className={`text-xl font-bold mb-4 ${feedbackCorrect ? 'text-green-500' : 'text-red-500'}`}
                 >
                   {feedback}
                 </motion.p>

@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Sparkles } from 'lucide-react'
 import type { GameProps } from './types'
-import type { BalloonPopQuestion, GameResult } from '../types'
+import type { BalloonPopQuestion, GameResult, WrongAnswer } from '../types'
 import GameHeader from './GameHeader'
 import GameResultScreen from './GameResultScreen'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -27,9 +28,10 @@ export default function BalloonPopGame({ bank, game, onExit }: GameProps) {
   const [popped, setPopped] = useState<number | null>(null)
   const [isCorrect, setIsCorrect] = useState(false)
   const [finished, setFinished] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [timeLeft, setTimeLeft] = useState(12)
   const [streak, setStreak] = useState(0)
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([])
 
   const currentQ = questions[currentIndex]
 
@@ -51,7 +53,7 @@ export default function BalloonPopGame({ bank, game, onExit }: GameProps) {
     }
     const timer = setTimeout(() => setTimeLeft(t => t - 1), 1000)
     return () => clearTimeout(timer)
-  })
+  }, [popped, finished, timeLeft])
 
   const handlePop = (index: number, correct: boolean) => {
     if (popped !== null) return
@@ -64,6 +66,13 @@ export default function BalloonPopGame({ bank, game, onExit }: GameProps) {
       setStreak(s => s + 1)
     } else {
       setStreak(0)
+      // 记录错题 — index == -1 表示超时
+      const clickedText = index >= 0 ? shuffledOptions[index]?.text ?? '' : ''
+      setWrongAnswers(prev => [...prev, {
+        question: currentQ.question,
+        userAnswer: clickedText,
+        correctAnswer: currentQ.correctAnswer,
+      }])
     }
 
     setTimeout(() => {
@@ -85,6 +94,7 @@ export default function BalloonPopGame({ bank, game, onExit }: GameProps) {
       correctCount,
       timeSpent: Math.round((Date.now() - startTime) / 1000),
       accuracy: Math.round((correctCount / questions.length) * 100),
+      wrongAnswers,
     }
     return (
       <GameResultScreen
@@ -92,7 +102,8 @@ export default function BalloonPopGame({ bank, game, onExit }: GameProps) {
         gameName={gameName}
         onRestart={() => {
           setCurrentIndex(0); setScore(0); setCorrectCount(0);
-          setPopped(null); setIsCorrect(false); setTimeLeft(12); setStreak(0);
+          setPopped(null); setIsCorrect(false); setTimeLeft(12); setStreak(0); setWrongAnswers([]);
+          setStartTime(Date.now());
         }}
         onExit={onExit}
       />
@@ -103,7 +114,7 @@ export default function BalloonPopGame({ bank, game, onExit }: GameProps) {
     <div className="min-h-screen bg-gradient-to-br from-pink-50 to-rose-100">
       <GameHeader
         gameName={gameName}
-        icon={game.icon}
+        gameId={game.id}
         score={score}
         current={currentIndex + 1}
         total={questions.length}
@@ -163,9 +174,9 @@ export default function BalloonPopGame({ bank, game, onExit }: GameProps) {
                     <motion.div
                       initial={{ scale: 0 }}
                       animate={{ scale: 2, opacity: 0 }}
-                      className="absolute inset-0 text-4xl flex items-center justify-center"
+                      className="absolute inset-0 flex items-center justify-center"
                     >
-                      💥
+                      <Sparkles className="text-orange-500" size={36} />
                     </motion.div>
                   )}
                 </motion.div>

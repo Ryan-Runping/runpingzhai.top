@@ -81,7 +81,7 @@ export default function WordSearchGame({ bank, game, onExit }: GameProps) {
   const [selecting, setSelecting] = useState<[number, number][]>([])
   const [score, setScore] = useState(0)
   const [finished, setFinished] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [streak, setStreak] = useState(0)
 
   // 获取所有已找到单词的格子坐标
@@ -101,6 +101,7 @@ export default function WordSearchGame({ bank, game, onExit }: GameProps) {
 
   const handleCellClick = useCallback((row: number, col: number) => {
     if (finished) return
+
     setSelecting(prev => {
       const existing = prev.findIndex(([r, c]) => r === row && c === col)
       if (existing >= 0) {
@@ -114,16 +115,19 @@ export default function WordSearchGame({ bank, game, onExit }: GameProps) {
 
       for (const w of upperWords) {
         if (selectedLetters === w && !found.has(w)) {
-          const newFound = new Set(found)
-          newFound.add(w)
-          setFound(newFound)
-          const bonus = Math.min(streak, 5) * 5
-          setScore(s => s + 20 + bonus)
-          setStreak(s => s + 1)
-
-          if (newFound.size >= words.length) {
-            setTimeout(() => setFinished(true), 800)
-          }
+          // 找到单词 - 使用 setTimeout 延迟更新避免在 updater 内调用其他 setState
+          setTimeout(() => {
+            setFound(prev => {
+              const newFound = new Set(prev)
+              newFound.add(w)
+              if (newFound.size >= words.length) {
+                setTimeout(() => setFinished(true), 800)
+              }
+              return newFound
+            })
+            setScore(s => s + 20 + Math.min(streak, 5) * 5)
+            setStreak(s => s + 1)
+          }, 0)
           return []
         }
       }
@@ -150,7 +154,11 @@ export default function WordSearchGame({ bank, game, onExit }: GameProps) {
       <GameResultScreen
         result={result}
         gameName={gameName}
-        onRestart={() => window.location.reload()}
+        onRestart={() => {
+          setFound(new Set()); setSelecting([]);
+          setScore(0); setFinished(false); setStreak(0);
+          setStartTime(Date.now());
+        }}
         onExit={onExit}
       />
     )
@@ -160,7 +168,7 @@ export default function WordSearchGame({ bank, game, onExit }: GameProps) {
     <div className="min-h-screen bg-gradient-to-br from-violet-50 to-purple-100">
       <GameHeader
         gameName={gameName}
-        icon={game.icon}
+        gameId={game.id}
         score={score}
         current={found.size}
         total={words.length}

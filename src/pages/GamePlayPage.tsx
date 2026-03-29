@@ -1,23 +1,27 @@
 import { useParams, useNavigate } from 'react-router-dom'
+import { Suspense, lazy } from 'react'
+import { AlertCircle } from 'lucide-react'
 import { getAllBanks } from '../data/questionBanks'
 import { gameTemplates } from '../data/gameTemplates'
 import { useLanguage } from '../i18n/LanguageContext'
-import QuizGame from '../games/QuizGame'
-import SpinWheelGame from '../games/SpinWheelGame'
-import WhackAMoleGame from '../games/WhackAMoleGame'
-import MemoryCardsGame from '../games/MemoryCardsGame'
-import TreasureBoxGame from '../games/TreasureBoxGame'
-import AnagramGame from '../games/AnagramGame'
-import SentenceOrderGame from '../games/SentenceOrderGame'
-import GroupSortGame from '../games/GroupSortGame'
-import TrueFalseGame from '../games/TrueFalseGame'
-import FillBlankGame from '../games/FillBlankGame'
-import BalloonPopGame from '../games/BalloonPopGame'
-import MazeChaseGame from '../games/MazeChaseGame'
-import HangmanGame from '../games/HangmanGame'
-import WordSearchGame from '../games/WordSearchGame'
-import SpeedMatchGame from '../games/SpeedMatchGame'
-import BombGame from '../games/BombGame'
+
+// Lazy load game components for code splitting
+const QuizGame = lazy(() => import('../games/QuizGame'))
+const SpinWheelGame = lazy(() => import('../games/SpinWheelGame'))
+const WhackAMoleGame = lazy(() => import('../games/WhackAMoleGame'))
+const MemoryCardsGame = lazy(() => import('../games/MemoryCardsGame'))
+const TreasureBoxGame = lazy(() => import('../games/TreasureBoxGame'))
+const AnagramGame = lazy(() => import('../games/AnagramGame'))
+const SentenceOrderGame = lazy(() => import('../games/SentenceOrderGame'))
+const GroupSortGame = lazy(() => import('../games/GroupSortGame'))
+const TrueFalseGame = lazy(() => import('../games/TrueFalseGame'))
+const FillBlankGame = lazy(() => import('../games/FillBlankGame'))
+const BalloonPopGame = lazy(() => import('../games/BalloonPopGame'))
+const MazeChaseGame = lazy(() => import('../games/MazeChaseGame'))
+const HangmanGame = lazy(() => import('../games/HangmanGame'))
+const WordSearchGame = lazy(() => import('../games/WordSearchGame'))
+const SpeedMatchGame = lazy(() => import('../games/SpeedMatchGame'))
+const BombGame = lazy(() => import('../games/BombGame'))
 
 export default function GamePlayPage() {
   const { gameId, bankId } = useParams()
@@ -31,7 +35,7 @@ export default function GamePlayPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
-          <span className="text-6xl block mb-4">😵</span>
+          <AlertCircle className="mx-auto mb-4 text-gray-300" size={56} />
           <p className="text-lg text-gray-600 mb-4">{t('play.notfound')}</p>
           <button onClick={() => navigate('/')} className="text-blue-600 hover:underline">{t('play.back')}</button>
         </div>
@@ -89,8 +93,14 @@ export default function GamePlayPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-      {renderGame()}
-    </div>
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+        <div className="animate-pulse text-gray-400 text-lg">Loading...</div>
+      </div>
+    }>
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+        {renderGame()}
+      </div>
+    </Suspense>
   )
 }

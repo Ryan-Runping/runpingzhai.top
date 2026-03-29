@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { GameProps } from './types'
-import type { WhackAMoleQuestion, GameResult } from '../types'
+import type { WhackAMoleQuestion, GameResult, WrongAnswer } from '../types'
 import GameHeader from './GameHeader'
 import GameResultScreen from './GameResultScreen'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -23,8 +23,9 @@ export default function WhackAMoleGame({ bank, game, onExit }: GameProps) {
   const [correctCount, setCorrectCount] = useState(0)
   const [moles, setMoles] = useState<Mole[]>([])
   const [finished, setFinished] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [feedback, setFeedback] = useState<{ text: string; type: 'correct' | 'wrong' } | null>(null)
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([])
   const moleIdRef = useRef(0)
   const timerRef = useRef<ReturnType<typeof setInterval>>(undefined)
 
@@ -76,6 +77,11 @@ export default function WhackAMoleGame({ bank, game, onExit }: GameProps) {
     } else {
       setScore(s => Math.max(0, s - 5))
       setFeedback({ text: t('whack.wrong'), type: 'wrong' })
+      setWrongAnswers(prev => [...prev, {
+        question: currentQ.target,
+        userAnswer: mole.text,
+        correctAnswer: currentQ.target,
+      }])
     }
 
     setMoles(prev => prev.map(m => m.id === mole.id ? { ...m, visible: false } : m))
@@ -93,7 +99,7 @@ export default function WhackAMoleGame({ bank, game, onExit }: GameProps) {
         }
       }, 1000)
     }
-  }, [currentIndex, questions.length])
+  }, [currentIndex, questions.length, t, currentQ])
 
   if (finished) {
     const result: GameResult = {
@@ -102,17 +108,20 @@ export default function WhackAMoleGame({ bank, game, onExit }: GameProps) {
       correctCount,
       timeSpent: Math.round((Date.now() - startTime) / 1000),
       accuracy: (correctCount / questions.length) * 100,
+      wrongAnswers,
     }
     return (
       <GameResultScreen
         result={result}
-        gameName={game.name}
+        gameName={gameName}
         onRestart={() => {
           setCurrentIndex(0)
           setScore(0)
           setCorrectCount(0)
           setFinished(false)
           setMoles([])
+          setWrongAnswers([])
+          setStartTime(Date.now())
         }}
         onExit={onExit}
       />
@@ -123,7 +132,7 @@ export default function WhackAMoleGame({ bank, game, onExit }: GameProps) {
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-50">
       <GameHeader
         gameName={gameName}
-        icon={game.icon}
+        gameId={game.id}
         score={score}
         current={currentIndex + 1}
         total={questions.length}

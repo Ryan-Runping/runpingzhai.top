@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { User, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react'
 import type { GameProps } from './types'
-import type { MazeChaseQuestion, GameResult } from '../types'
+import type { MazeChaseQuestion, GameResult, WrongAnswer } from '../types'
 import GameHeader from './GameHeader'
 import GameResultScreen from './GameResultScreen'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -19,12 +20,13 @@ export default function MazeChaseGame({ bank, game, onExit }: GameProps) {
   const [score, setScore] = useState(0)
   const [correctCount, setCorrectCount] = useState(0)
   const [finished, setFinished] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [timeLeft, setTimeLeft] = useState(15)
   const [streak, setStreak] = useState(0)
   const [player, setPlayer] = useState<Position>({ x: 3, y: 3 })
   const [collected, setCollected] = useState<number | null>(null)
   const [isCorrect, setIsCorrect] = useState(false)
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([])
 
   const currentQ = questions[currentIndex]
 
@@ -98,6 +100,11 @@ export default function MazeChaseGame({ bank, game, onExit }: GameProps) {
         setStreak(s => s + 1)
       } else {
         setStreak(0)
+        setWrongAnswers(prev => [...prev, {
+          question: currentQ.question,
+          userAnswer: opt.text,
+          correctAnswer: currentQ.correctAnswer,
+        }])
       }
 
       setTimeout(() => {
@@ -121,6 +128,11 @@ export default function MazeChaseGame({ bank, game, onExit }: GameProps) {
       setCollected(-1)
       setIsCorrect(false)
       setStreak(0)
+      setWrongAnswers(prev => [...prev, {
+        question: questions[currentIndex].question,
+        userAnswer: '',
+        correctAnswer: questions[currentIndex].correctAnswer,
+      }])
       setTimeout(() => {
         if (currentIndex + 1 >= questions.length) {
           setFinished(true)
@@ -135,7 +147,7 @@ export default function MazeChaseGame({ bank, game, onExit }: GameProps) {
     }
     const timer = setTimeout(() => setTimeLeft(t => t - 1), 1000)
     return () => clearTimeout(timer)
-  })
+  }, [collected, finished, timeLeft, currentIndex, questions.length])
 
   if (finished) {
     const result: GameResult = {
@@ -144,6 +156,7 @@ export default function MazeChaseGame({ bank, game, onExit }: GameProps) {
       correctCount,
       timeSpent: Math.round((Date.now() - startTime) / 1000),
       accuracy: Math.round((correctCount / questions.length) * 100),
+      wrongAnswers,
     }
     return (
       <GameResultScreen
@@ -151,7 +164,8 @@ export default function MazeChaseGame({ bank, game, onExit }: GameProps) {
         gameName={gameName}
         onRestart={() => {
           setCurrentIndex(0); setScore(0); setCorrectCount(0);
-          setCollected(null); setIsCorrect(false); setPlayer({ x: 3, y: 3 }); setTimeLeft(15); setStreak(0);
+          setCollected(null); setIsCorrect(false); setPlayer({ x: 3, y: 3 }); setTimeLeft(15); setStreak(0); setWrongAnswers([]);
+          setStartTime(Date.now());
         }}
         onExit={onExit}
       />
@@ -162,7 +176,7 @@ export default function MazeChaseGame({ bank, game, onExit }: GameProps) {
     <div className="min-h-screen bg-gradient-to-br from-lime-50 to-green-100">
       <GameHeader
         gameName={gameName}
-        icon={game.icon}
+        gameId={game.id}
         score={score}
         current={currentIndex + 1}
         total={questions.length}
@@ -239,7 +253,7 @@ export default function MazeChaseGame({ bank, game, onExit }: GameProps) {
                   transition={{ type: 'spring', stiffness: 300, damping: 25 }}
                   style={{ width: CELL_SIZE, height: CELL_SIZE }}
                 >
-                  🏃
+                  <User className="text-blue-600" size={32} />
                 </motion.div>
               </div>
             </div>
@@ -248,11 +262,11 @@ export default function MazeChaseGame({ bank, game, onExit }: GameProps) {
             <div className="flex justify-center">
               <div className="grid grid-cols-3 gap-1 w-36">
                 <div />
-                <button onClick={() => handleMove(0, -1)} className="bg-white rounded-lg shadow p-3 text-xl active:bg-gray-100">⬆️</button>
+                <button onClick={() => handleMove(0, -1)} className="bg-white rounded-lg shadow p-3 flex items-center justify-center active:bg-gray-100"><ArrowUp size={20} /></button>
                 <div />
-                <button onClick={() => handleMove(-1, 0)} className="bg-white rounded-lg shadow p-3 text-xl active:bg-gray-100">⬅️</button>
-                <button onClick={() => handleMove(0, 1)} className="bg-white rounded-lg shadow p-3 text-xl active:bg-gray-100">⬇️</button>
-                <button onClick={() => handleMove(1, 0)} className="bg-white rounded-lg shadow p-3 text-xl active:bg-gray-100">➡️</button>
+                <button onClick={() => handleMove(-1, 0)} className="bg-white rounded-lg shadow p-3 flex items-center justify-center active:bg-gray-100"><ArrowLeft size={20} /></button>
+                <button onClick={() => handleMove(0, 1)} className="bg-white rounded-lg shadow p-3 flex items-center justify-center active:bg-gray-100"><ArrowDown size={20} /></button>
+                <button onClick={() => handleMove(1, 0)} className="bg-white rounded-lg shadow p-3 flex items-center justify-center active:bg-gray-100"><ArrowRight size={20} /></button>
               </div>
             </div>
 

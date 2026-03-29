@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Lightbulb } from 'lucide-react'
 import type { GameProps } from './types'
-import type { QuizQuestion, GameResult } from '../types'
+import type { QuizQuestion, GameResult, WrongAnswer } from '../types'
 import GameHeader from './GameHeader'
 import GameResultScreen from './GameResultScreen'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -16,22 +17,12 @@ export default function QuizGame({ bank, game, onExit }: GameProps) {
   const [selected, setSelected] = useState<number | null>(null)
   const [showAnswer, setShowAnswer] = useState(false)
   const [finished, setFinished] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [timeLeft, setTimeLeft] = useState(15)
   const [streak, setStreak] = useState(0)
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([])
 
   const currentQ = questions[currentIndex]
-
-  // 倒计时
-  useEffect(() => {
-    if (showAnswer || finished) return
-    if (timeLeft <= 0) {
-      handleSelect(-1) // 超时
-      return
-    }
-    const timer = setTimeout(() => setTimeLeft(t => t - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [timeLeft, showAnswer, finished])
 
   const handleSelect = useCallback((index: number) => {
     if (showAnswer) return
@@ -47,6 +38,12 @@ export default function QuizGame({ bank, game, onExit }: GameProps) {
       setStreak(s => s + 1)
     } else {
       setStreak(0)
+      setWrongAnswers(prev => [...prev, {
+        question: currentQ.question,
+        userAnswer: index >= 0 ? currentQ.options[index] : '',
+        correctAnswer: currentQ.options[currentQ.correctIndex],
+        explanation: currentQ.explanation,
+      }])
     }
 
     setTimeout(() => {
@@ -61,6 +58,17 @@ export default function QuizGame({ bank, game, onExit }: GameProps) {
     }, 1500)
   }, [showAnswer, currentQ, currentIndex, questions.length, streak, timeLeft])
 
+  // 倒计时
+  useEffect(() => {
+    if (showAnswer || finished) return
+    if (timeLeft <= 0) {
+      handleSelect(-1) // 超时
+      return
+    }
+    const timer = setTimeout(() => setTimeLeft(t => t - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [timeLeft, showAnswer, finished, handleSelect])
+
   if (finished) {
     const result: GameResult = {
       score,
@@ -68,6 +76,7 @@ export default function QuizGame({ bank, game, onExit }: GameProps) {
       correctCount,
       timeSpent: Math.round((Date.now() - startTime) / 1000),
       accuracy: (correctCount / questions.length) * 100,
+      wrongAnswers,
     }
     return (
       <GameResultScreen
@@ -82,6 +91,8 @@ export default function QuizGame({ bank, game, onExit }: GameProps) {
           setFinished(false)
           setTimeLeft(15)
           setStreak(0)
+          setWrongAnswers([])
+          setStartTime(Date.now())
         }}
         onExit={onExit}
       />
@@ -92,7 +103,7 @@ export default function QuizGame({ bank, game, onExit }: GameProps) {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
       <GameHeader
         gameName={gameName}
-        icon={game.icon}
+        gameId={game.id}
         score={score}
         current={currentIndex + 1}
         total={questions.length}
@@ -179,9 +190,9 @@ export default function QuizGame({ bank, game, onExit }: GameProps) {
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-6 bg-blue-50 rounded-xl p-4 text-blue-700 text-sm"
+                className="mt-6 bg-blue-50 rounded-xl p-4 text-blue-700 text-sm flex items-center gap-2"
               >
-                💡 {currentQ.explanation}
+                <Lightbulb size={16} className="shrink-0" /> {currentQ.explanation}
               </motion.div>
             )}
           </motion.div>

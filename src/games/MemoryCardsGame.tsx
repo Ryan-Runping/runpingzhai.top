@@ -24,7 +24,7 @@ export default function MemoryCardsGame({ bank, game, onExit }: GameProps) {
   const [moves, setMoves] = useState(0)
   const [matchedCount, setMatchedCount] = useState(0)
   const [finished, setFinished] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
 
   // 初始化卡片
   useEffect(() => {
@@ -114,19 +114,20 @@ export default function MemoryCardsGame({ bank, game, onExit }: GameProps) {
             [allCards[i], allCards[j]] = [allCards[j], allCards[i]]
           }
           setCards(allCards)
+          setStartTime(Date.now())
         }}
         onExit={onExit}
       />
     )
   }
 
-  const gridCols = cards.length <= 8 ? 4 : cards.length <= 12 ? 4 : 4
+  const gridCols = cards.length <= 8 ? 4 : cards.length <= 16 ? 4 : 6
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-50">
       <GameHeader
         gameName={gameName}
-        icon={game.icon}
+        gameId={game.id}
         score={score}
         current={matchedCount}
         total={pairs.length}

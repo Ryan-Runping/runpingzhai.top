@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+
+  --color-primary-50: #f0fdf4;
+  --color-primary-100: #dcfce7;
+  --color-primary-200: #bbf7d0;
+  --color-primary-300: #86efac;
+  --color-primary-400: #4ade80;
+  --color-primary-500: #22c55e;
+  --color-primary-600: #16a34a;
+  --color-primary-700: #15803d;
+  --color-primary-800: #166534;
+  --color-primary-900: #14532d;
+
+  --color-heart-50: #fef2f2;
+  --color-heart-100: #fee2e2;
+  --color-heart-200: #fecaca;
+  --color-heart-300: #fca5a5;
+  --color-heart-400: #f87171;
+  --color-heart-500: #ef4444;
+  --color-heart-600: #dc2626;
+
+  --color-hrv-50: #f5f3ff;
+  --color-hrv-100: #ede9fe;
+  --color-hrv-200: #ddd6fe;
+  --color-hrv-300: #c4b5fd;
+  --color-hrv-400: #a78bfa;
+  --color-hrv-500: #8b5cf6;
+  --color-hrv-600: #7c3aed;
+
+  --color-sleep-50: #eff6ff;
+  --color-sleep-100: #dbeafe;
+  --color-sleep-200: #bfdbfe;
+  --color-sleep-300: #93c5fd;
+  --color-sleep-400: #60a5fa;
+  --color-sleep-500: #3b82f6;
+  --color-sleep-600: #2563eb;
+
+  --color-surface: #0b0d14;
+  --color-surface-dim: #0f1118;
+  --color-surface-card: #141720;
+  --color-surface-card-hover: #1a1e2b;
+  --color-border: #1e2333;
+  --color-border-hover: #2a3048;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  @apply bg-surface text-gray-100 antialiased;
+  font-family: var(--font-sans);
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #1e2333; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #2a3048; }

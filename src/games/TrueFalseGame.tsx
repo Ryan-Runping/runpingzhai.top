@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { CircleCheck, CircleX, Lightbulb } from 'lucide-react'
 import type { GameProps } from './types'
-import type { TrueFalseQuestion, GameResult } from '../types'
+import type { TrueFalseQuestion, GameResult, WrongAnswer } from '../types'
 import GameHeader from './GameHeader'
 import GameResultScreen from './GameResultScreen'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -16,9 +17,10 @@ export default function TrueFalseGame({ bank, game, onExit }: GameProps) {
   const [answered, setAnswered] = useState(false)
   const [selectedAnswer, setSelectedAnswer] = useState<boolean | null>(null)
   const [finished, setFinished] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [timeLeft, setTimeLeft] = useState(10)
   const [streak, setStreak] = useState(0)
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([])
 
   const currentQ = questions[currentIndex]
 
@@ -30,7 +32,7 @@ export default function TrueFalseGame({ bank, game, onExit }: GameProps) {
     }
     const timer = setTimeout(() => setTimeLeft(t => t - 1), 1000)
     return () => clearTimeout(timer)
-  })
+  }, [answered, finished, timeLeft])
 
   const handleAnswer = (answer: boolean | null) => {
     if (answered) return
@@ -45,6 +47,12 @@ export default function TrueFalseGame({ bank, game, onExit }: GameProps) {
       setStreak(s => s + 1)
     } else {
       setStreak(0)
+      setWrongAnswers(prev => [...prev, {
+        question: currentQ.statement,
+        userAnswer: answer === null ? '' : answer ? 'True' : 'False',
+        correctAnswer: currentQ.isTrue ? 'True' : 'False',
+        explanation: currentQ.explanation,
+      }])
     }
 
     setTimeout(() => {
@@ -66,6 +74,7 @@ export default function TrueFalseGame({ bank, game, onExit }: GameProps) {
       correctCount,
       timeSpent: Math.round((Date.now() - startTime) / 1000),
       accuracy: Math.round((correctCount / questions.length) * 100),
+      wrongAnswers,
     }
     return (
       <GameResultScreen
@@ -73,7 +82,8 @@ export default function TrueFalseGame({ bank, game, onExit }: GameProps) {
         gameName={gameName}
         onRestart={() => {
           setCurrentIndex(0); setScore(0); setCorrectCount(0);
-          setAnswered(false); setSelectedAnswer(null); setTimeLeft(10); setStreak(0);
+          setAnswered(false); setSelectedAnswer(null); setTimeLeft(10); setStreak(0); setWrongAnswers([]);
+          setStartTime(Date.now());
         }}
         onExit={onExit}
       />
@@ -86,7 +96,7 @@ export default function TrueFalseGame({ bank, game, onExit }: GameProps) {
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 to-teal-100">
       <GameHeader
         gameName={gameName}
-        icon={game.icon}
+        gameId={game.id}
         score={score}
         current={currentIndex + 1}
         total={questions.length}
@@ -127,7 +137,7 @@ export default function TrueFalseGame({ bank, game, onExit }: GameProps) {
                     : 'bg-green-100 text-green-700 hover:bg-green-200 hover:shadow-md'
                 }`}
               >
-                <span className="text-4xl block mb-1">⭕</span>
+                <span className="block mb-1"><CircleCheck className="mx-auto" size={36} /></span>
                 {t('truefalse.true')}
               </motion.button>
 
@@ -148,7 +158,7 @@ export default function TrueFalseGame({ bank, game, onExit }: GameProps) {
                     : 'bg-red-100 text-red-700 hover:bg-red-200 hover:shadow-md'
                 }`}
               >
-                <span className="text-4xl block mb-1">❌</span>
+                <span className="block mb-1"><CircleX className="mx-auto" size={36} /></span>
                 {t('truefalse.false')}
               </motion.button>
             </div>
@@ -158,9 +168,9 @@ export default function TrueFalseGame({ bank, game, onExit }: GameProps) {
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-center text-blue-700"
+                className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-center text-blue-700 flex items-center justify-center gap-2"
               >
-                💡 {currentQ.explanation}
+                <Lightbulb size={16} className="shrink-0" /> {currentQ.explanation}
               </motion.div>
             )}
           </motion.div>

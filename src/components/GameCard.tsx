@@ -24,13 +24,13 @@ export default function GameCard({ game, index }: Props) {
         to={`/game/${game.id}`}
         className="group block bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 hover:border-transparent hover:-translate-y-1"
       >
-        {/* 卡片顶部彩色区域 */}
-        <div className={`h-36 bg-gradient-to-br ${game.bgGradient} flex items-center justify-center relative overflow-hidden`}>
-          <div className="absolute -top-6 -right-6 w-24 h-24 bg-white/10 rounded-full" />
-          <div className="absolute -bottom-8 -left-8 w-32 h-32 bg-white/10 rounded-full" />
-          <span className="text-6xl group-hover:scale-110 transition-transform duration-300 relative z-10 drop-shadow-lg">
-            {game.icon}
-          </span>
+        {/* 卡片顶部封面图区域 */}
+        <div className="h-44 relative overflow-hidden">
+          <img
+            src={`${import.meta.env.BASE_URL}game-covers/${game.id}.png`}
+            alt={gameName}
+            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          />
         </div>
         {/* 卡片内容 */}
         <div className="p-5">
@@ -39,9 +39,9 @@ export default function GameCard({ game, index }: Props) {
               {gameName}
             </h3>
             <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${
-              game.category === '竞技'
+              game.category === '竞技' || game.category === 'competitive'
                 ? 'bg-red-50 text-red-600'
-                : game.category === '练习'
+                : game.category === '练习' || game.category === 'practice'
                 ? 'bg-blue-50 text-blue-600'
                 : 'bg-amber-50 text-amber-600'
             }`}>

@@ -4,7 +4,7 @@ import { enUS } from './en-US'
 
 export type Lang = 'zh' | 'en'
 
-export type TranslationDict = typeof zhCN
+export type TranslationDict = { [K in keyof typeof zhCN]: string }
 
 interface LanguageContextValue {
   lang: Lang

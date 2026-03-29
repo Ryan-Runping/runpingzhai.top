@@ -1,7 +1,9 @@
 import { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Gift, Package, Gem, Trophy, Star, Ticket, Dice5, Target, CheckCircle } from 'lucide-react'
 import type { GameProps } from './types'
-import type { TreasureBoxQuestion, GameResult } from '../types'
+import type { TreasureBoxQuestion, GameResult, WrongAnswer } from '../types'
+import GameHeader from './GameHeader'
 import GameResultScreen from './GameResultScreen'
 import { useLanguage } from '../i18n/LanguageContext'
 
@@ -16,31 +18,36 @@ export default function TreasureBoxGame({ bank, game, onExit }: GameProps) {
   const [score, setScore] = useState(0)
   const [correctCount, setCorrectCount] = useState(0)
   const [finished, setFinished] = useState(false)
-  const [startTime] = useState(Date.now())
-  const [feedback, setFeedback] = useState<string | null>(null)
+  const [startTime, setStartTime] = useState(Date.now())
+  const [feedbackCorrect, setFeedbackCorrect] = useState(false)
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([])
 
-  const boxEmojis = ['🎁', '📦', '🧧', '💎', '🏆', '⭐', '🎪', '🎲', '🎯']
+  const boxIcons = [Gift, Package, Ticket, Gem, Trophy, Star, Ticket, Dice5, Target]
 
   const handleOpenBox = useCallback((index: number) => {
     if (openedBoxes.has(index) || currentBox !== null) return
     setCurrentBox(index)
     setUserAnswer('')
     setShowAnswer(false)
-    setFeedback(null)
+    setFeedbackCorrect(false)
   }, [openedBoxes, currentBox])
 
   const handleSubmit = useCallback(() => {
     if (currentBox === null) return
     const q = questions[currentBox]
-    const isCorrect = userAnswer.trim().toLowerCase().includes(q.answer.toLowerCase()) ||
-      q.answer.toLowerCase().includes(userAnswer.trim().toLowerCase())
+    const isCorrect = userAnswer.trim().toLowerCase() === q.answer.trim().toLowerCase()
 
     if (isCorrect) {
       setScore(s => s + q.points)
       setCorrectCount(c => c + 1)
-      setFeedback(t('game.correct.answer'))
+      setFeedbackCorrect(true)
     } else {
-      setFeedback(t('treasure.wrong').replace('{answer}', q.answer))
+      setFeedbackCorrect(false)
+      setWrongAnswers(prev => [...prev, {
+        question: q.question,
+        userAnswer: userAnswer.trim(),
+        correctAnswer: q.answer,
+      }])
     }
 
     setShowAnswer(true)
@@ -48,7 +55,6 @@ export default function TreasureBoxGame({ bank, game, onExit }: GameProps) {
 
     setTimeout(() => {
       setCurrentBox(null)
-      setFeedback(null)
       if (openedBoxes.size + 1 >= questions.length) {
         setFinished(true)
       }
@@ -62,6 +68,7 @@ export default function TreasureBoxGame({ bank, game, onExit }: GameProps) {
       correctCount,
       timeSpent: Math.round((Date.now() - startTime) / 1000),
       accuracy: (correctCount / questions.length) * 100,
+      wrongAnswers,
     }
     return (
       <GameResultScreen
@@ -74,7 +81,9 @@ export default function TreasureBoxGame({ bank, game, onExit }: GameProps) {
           setScore(0)
           setCorrectCount(0)
           setFinished(false)
-          setFeedback(null)
+          setFeedbackCorrect(false)
+          setWrongAnswers([])
+          setStartTime(Date.now())
         }}
         onExit={onExit}
       />
@@ -83,29 +92,14 @@ export default function TreasureBoxGame({ bank, game, onExit }: GameProps) {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-yellow-50 to-orange-50">
-      {/* 头部 */}
-      <div className="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-40">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button onClick={onExit} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <svg className="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-            <span className="text-2xl">{game.icon}</span>
-            <span className="font-semibold text-gray-800">{gameName}</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 bg-yellow-50 px-3 py-1.5 rounded-lg">
-              <span className="text-sm text-yellow-600">{t('game.score')}</span>
-              <span className="font-bold text-yellow-700">{score}</span>
-            </div>
-            <div className="text-sm text-gray-500">
-              {openedBoxes.size} / {questions.length}
-            </div>
-          </div>
-        </div>
-      </div>
+      <GameHeader
+        gameName={gameName}
+        gameId={game.id}
+        score={score}
+        current={openedBoxes.size}
+        total={questions.length}
+        onExit={onExit}
+      />
 
       <div className="max-w-4xl mx-auto px-4 py-8">
         <p className="text-center text-gray-500 mb-8 text-lg">{t('treasure.instruction')}</p>
@@ -127,7 +121,7 @@ export default function TreasureBoxGame({ bank, game, onExit }: GameProps) {
                   : 'bg-gradient-to-br from-yellow-400 to-orange-500 border-2 border-yellow-300 shadow-lg cursor-pointer hover:shadow-xl'
               }`}
             >
-              <span>{openedBoxes.has(i) ? '✅' : boxEmojis[i % boxEmojis.length]}</span>
+              <span>{openedBoxes.has(i) ? <CheckCircle className="text-green-500" size={32} /> : (() => { const BoxIcon = boxIcons[i % boxIcons.length]; return <BoxIcon className="text-white" size={32} /> })()}</span>
               <span className="text-xs mt-1 font-medium text-white/80">
                 {openedBoxes.has(i) ? '' : t('treasure.points').replace('{points}', String(q.points))}
               </span>
@@ -145,7 +139,7 @@ export default function TreasureBoxGame({ bank, game, onExit }: GameProps) {
               className="bg-white rounded-2xl shadow-2xl p-8 max-w-md mx-auto"
             >
               <div className="text-center">
-                <span className="text-3xl block mb-3">🎯</span>
+                <Target className="mx-auto mb-3 text-yellow-500" size={32} />
                 <p className="text-xl font-bold text-gray-900 mb-4">{questions[currentBox].question}</p>
 
                 {questions[currentBox].hint && !showAnswer && (
@@ -174,9 +168,9 @@ export default function TreasureBoxGame({ bank, game, onExit }: GameProps) {
                   <motion.p
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
-                    className={`text-xl font-bold ${feedback?.startsWith('🎉') ? 'text-green-600' : 'text-red-500'}`}
+                    className={`text-xl font-bold ${feedbackCorrect ? 'text-green-600' : 'text-red-500'}`}
                   >
-                    {feedback}
+                    {feedbackCorrect ? t('game.correct.answer') : t('treasure.wrong').replace('{answer}', questions[currentBox].answer)}
                   </motion.p>
                 )}
               </div>

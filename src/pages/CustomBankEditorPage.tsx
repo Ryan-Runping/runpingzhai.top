@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import { AlertCircle, CheckCircle, FileText, PenLine, ClipboardList, Lightbulb, Save } from 'lucide-react'
 import { gameTemplates } from '../data/gameTemplates'
 import { useLanguage } from '../i18n/LanguageContext'
+import GameIcon from '../components/GameIcon'
 import {
   getCustomBankById,
   addCustomBank,
@@ -69,7 +71,7 @@ export default function CustomBankEditorPage() {
   if (!game) {
     return (
       <div className="text-center py-20">
-        <span className="text-6xl mb-4 block">😵</span>
+        <AlertCircle className="mx-auto mb-4 text-gray-300" size={56} />
         <p className="text-lg text-gray-600 mb-4">{t('editor.notfound')}</p>
         <Link to="/" className="text-blue-600 hover:underline">{t('editor.back')}</Link>
       </div>
@@ -155,7 +157,7 @@ export default function CustomBankEditorPage() {
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/30"
           >
             <div className="bg-white rounded-2xl shadow-2xl p-8 text-center">
-              <span className="text-6xl block mb-3">✅</span>
+              <CheckCircle className="mx-auto mb-3 text-green-500" size={56} />
               <p className="text-xl font-bold text-gray-900">{t('editor.success')}</p>
               <p className="text-gray-500 mt-1">{t('editor.success.redirect')}</p>
             </div>
@@ -179,7 +181,7 @@ export default function CustomBankEditorPage() {
         className="mb-8"
       >
         <div className="flex items-center gap-3 mb-2">
-          <span className="text-4xl">{game.icon}</span>
+          <GameIcon gameId={game.id} size={36} className="text-gray-700" />
           <h1 className="text-2xl font-bold text-gray-900">
             {editBankId ? t('editor.title.edit') : t('editor.title.create')}
           </h1>
@@ -194,7 +196,7 @@ export default function CustomBankEditorPage() {
         transition={{ delay: 0.05 }}
         className="bg-white rounded-xl border border-gray-100 p-6 mb-6"
       >
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">{t('editor.section.basic')}</h2>
+        <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2"><ClipboardList size={18} className="text-gray-500" /> {t('editor.section.basic')}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="sm:col-span-2">
             <label className="block text-sm font-medium text-gray-700 mb-1">{t('editor.label.name')}</label>
@@ -263,8 +265,8 @@ export default function CustomBankEditorPage() {
         className="bg-white rounded-xl border border-gray-100 p-6 mb-6"
       >
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold text-gray-900">
-            ✏️ {t('editor.section.questions').replace('✏️ ', '')} <span className="text-sm font-normal text-gray-400">{t('editor.questions.count').replace('{count}', String(questions.length))}</span>
+          <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+            <PenLine size={18} className="text-gray-500" /> {t('editor.section.questions')} <span className="text-sm font-normal text-gray-400">{t('editor.questions.count').replace('{count}', String(questions.length))}</span>
           </h2>
           <button
             onClick={addQuestion}
@@ -278,13 +280,14 @@ export default function CustomBankEditorPage() {
         </div>
 
         {/* 游戏类型说明 */}
-        <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 mb-4 text-sm text-blue-700">
+        <div className="bg-blue-50 border border-blue-100 rounded-lg p-3 mb-4 text-sm text-blue-700 flex items-center gap-2">
+          <Lightbulb size={16} className="shrink-0" />
           {t(`hint.${gameType}`)}
         </div>
 
         {questions.length === 0 ? (
           <div className="text-center py-12 text-gray-400">
-            <span className="text-5xl block mb-3">📝</span>
+            <FileText className="mx-auto mb-3 text-gray-300" size={48} />
             <p>{t('editor.empty')}</p>
           </div>
         ) : (
@@ -366,7 +369,7 @@ export default function CustomBankEditorPage() {
                 {t('editor.btn.saving')}
               </>
             ) : (
-              <>{t('editor.btn.save')}</>
+              <><Save size={16} /> {t('editor.btn.save')}</>
             )}
           </button>
         </div>

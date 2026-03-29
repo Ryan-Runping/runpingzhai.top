@@ -3,7 +3,9 @@
 # runpingzhai.top - 一键部署脚本
 # 部署架构：
 #   /var/www/main-site/   → 个人主站
-#   /var/www/claw/        → Claw 互动教育游戏平台
+#   /var/www/classgame/   → Claw 互动教育游戏平台
+#   /var/www/health-vault/→ HealthVault 健康数据分析
+#   /opt/claw-server/     → Node.js API 后端（PM2 管理）
 #
 # 使用方法：在服务器上执行 bash deploy.sh
 # ============================================================
@@ -27,21 +29,44 @@ if [ "$EUID" -ne 0 ]; then
 fi
 
 echo ""
-echo -e "${GREEN}[1/6] 更新系统并安装 Nginx...${NC}"
+echo -e "${GREEN}[1/8] 更新系统并安装 Nginx...${NC}"
 echo "--------------------------------"
 apt update -y && apt upgrade -y
 apt install -y nginx
 
 echo ""
-echo -e "${GREEN}[2/6] 创建网站目录...${NC}"
+echo -e "${GREEN}[2/8] 安装 Node.js (如果未安装)...${NC}"
 echo "--------------------------------"
-mkdir -p /var/www/main-site
-mkdir -p /var/www/claw
-echo "✅ 主站目录: /var/www/main-site"
-echo "✅ Claw 目录: /var/www/claw"
+if ! command -v node &> /dev/null; then
+  curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+  apt install -y nodejs
+  echo "✅ Node.js $(node -v) 已安装"
+else
+  echo "ℹ️  Node.js $(node -v) 已存在"
+fi
+
+# 安装 PM2（进程管理器）
+if ! command -v pm2 &> /dev/null; then
+  npm install -g pm2
+  echo "✅ PM2 已安装"
+else
+  echo "ℹ️  PM2 已存在"
+fi
 
 echo ""
-echo -e "${GREEN}[3/6] 部署个人主站占位页...${NC}"
+echo -e "${GREEN}[3/8] 创建网站目录...${NC}"
+echo "--------------------------------"
+mkdir -p /var/www/main-site
+mkdir -p /var/www/classgame
+mkdir -p /var/www/health-vault
+mkdir -p /opt/claw-server
+echo "✅ 主站目录: /var/www/main-site"
+echo "✅ Claw 目录: /var/www/classgame"
+echo "✅ HealthVault 目录: /var/www/health-vault"
+echo "✅ API 后端目录: /opt/claw-server"
+
+echo ""
+echo -e "${GREEN}[4/8] 部署个人主站占位页...${NC}"
 echo "--------------------------------"
 # 如果主站目录为空，放一个好看的占位页
 if [ ! -f "/var/www/main-site/index.html" ]; then
@@ -161,7 +186,8 @@ if [ ! -f "/var/www/main-site/index.html" ]; then
     <h1>Ryan Zhai</h1>
     <p class="subtitle">Builder · Developer · Explorer</p>
     <div class="links">
-      <a href="/claw/" class="primary">🎮 Claw 互动教育平台</a>
+      <a href="/classgame/" class="primary">🎮 Claw 互动教育平台</a>
+      <a href="/health/" class="secondary">❤️ HealthVault 健康数据</a>
       <a href="https://github.com/ryanrpzhai" class="secondary" target="_blank">GitHub</a>
     </div>
     <p class="footer">🏗️ 更多内容建设中...</p>
@@ -175,19 +201,58 @@ else
 fi
 
 echo ""
-echo -e "${GREEN}[4/6] 部署 Claw 项目文件...${NC}"
+echo -e "${GREEN}[5/8] 部署 Claw 项目文件...${NC}"
 echo "--------------------------------"
 if [ -d "./dist" ]; then
-  cp -r ./dist/* /var/www/claw/
-  echo "✅ 已从 ./dist/ 复制 Claw 文件到 /var/www/claw/"
+  cp -r ./dist/* /var/www/classgame/
+  echo "✅ 已从 ./dist/ 复制 Claw 文件到 /var/www/classgame/"
 else
   echo -e "${YELLOW}⚠️  当前目录未找到 dist/ 文件夹${NC}"
   echo "   请稍后手动上传构建文件。上传命令（在本地电脑执行）："
-  echo "   scp -r dist/* root@47.98.204.143:/var/www/claw/"
+  echo "   scp -r dist/* root@47.98.204.143:/var/www/classgame/"
 fi
 
 echo ""
-echo -e "${GREEN}[5/6] 配置 Nginx...${NC}"
+echo -e "${GREEN}[6/8] 部署 API 后端服务...${NC}"
+echo "--------------------------------"
+if [ -d "./server" ]; then
+  # 复制后端代码到服务器
+  cp -r ./server/* /opt/claw-server/
+
+  # 创建 .env 文件（如果不存在）
+  if [ ! -f "/opt/claw-server/.env" ]; then
+    cp /opt/claw-server/.env.example /opt/claw-server/.env
+    # 生成随机 JWT 密钥
+    JWT_SECRET=$(openssl rand -hex 32)
+    sed -i "s/change-me-to-a-random-secret-string/$JWT_SECRET/" /opt/claw-server/.env
+    echo "✅ 已创建 .env 文件并生成 JWT 密钥"
+    echo -e "${YELLOW}⚠️  请编辑 /opt/claw-server/.env 配置 SMTP 邮箱${NC}"
+  else
+    echo "ℹ️  .env 文件已存在，跳过"
+  fi
+
+  # 安装依赖
+  cd /opt/claw-server
+  npm install --production
+  echo "✅ 后端依赖已安装"
+
+  # 运行数据库迁移
+  npx tsx src/db/migrate.ts
+  echo "✅ 数据库迁移完成"
+
+  # 使用 PM2 启动/重启后端
+  pm2 delete claw-server 2>/dev/null || true
+  pm2 start "npx tsx src/index.ts" --name claw-server --cwd /opt/claw-server
+  pm2 save
+  pm2 startup systemd -u root --hp /root 2>/dev/null || true
+  echo "✅ API 后端已通过 PM2 启动"
+  cd -
+else
+  echo -e "${YELLOW}⚠️  未找到 server/ 目录，跳过后端部署${NC}"
+fi
+
+echo ""
+echo -e "${GREEN}[7/8] 配置 Nginx...${NC}"
 echo "--------------------------------"
 if [ -f "./nginx.conf" ]; then
   cp ./nginx.conf /etc/nginx/sites-available/runpingzhai.conf
@@ -203,16 +268,18 @@ rm -f /etc/nginx/sites-enabled/default
 
 # 设置文件权限
 chown -R www-data:www-data /var/www/main-site
-chown -R www-data:www-data /var/www/claw
+chown -R www-data:www-data /var/www/classgame
+chown -R www-data:www-data /var/www/health-vault
 chmod -R 755 /var/www/main-site
-chmod -R 755 /var/www/claw
+chmod -R 755 /var/www/classgame
+chmod -R 755 /var/www/health-vault
 
 # 测试配置
 echo "🔍 测试 Nginx 配置..."
 nginx -t
 
 echo ""
-echo -e "${GREEN}[6/6] 启动 Nginx...${NC}"
+echo -e "${GREEN}[8/8] 启动 Nginx...${NC}"
 echo "--------------------------------"
 systemctl enable nginx
 systemctl restart nginx
@@ -224,30 +291,43 @@ echo "================================"
 echo ""
 echo -e "${CYAN}📌 你的站点架构：${NC}"
 echo ""
-echo "   http://47.98.204.143/          → 个人主站"
-echo "   http://47.98.204.143/claw/     → Claw 互动教育游戏平台"
+echo "   http://47.98.204.143/              → 个人主站"
+echo "   http://47.98.204.143/classgame/    → Claw 互动教育游戏平台"
+echo "   http://47.98.204.143/health/       → HealthVault 健康数据分析"
+echo "   http://47.98.204.143/api/ping      → API 健康检查"
 echo ""
 echo -e "${CYAN}📌 备案完成后：${NC}"
 echo ""
-echo "   https://runpingzhai.top/       → 个人主站"
-echo "   https://runpingzhai.top/claw/  → Claw 互动教育游戏平台"
+echo "   https://runpingzhai.top/            → 个人主站"
+echo "   https://runpingzhai.top/classgame/  → Claw 互动教育游戏平台"
+echo "   https://runpingzhai.top/health/     → HealthVault 健康数据分析"
+echo "   https://runpingzhai.top/api/        → API 服务"
+echo ""
+echo -e "${CYAN}📌 后端管理命令：${NC}"
+echo ""
+echo "   pm2 status                    → 查看后端运行状态"
+echo "   pm2 logs claw-server          → 查看后端日志"
+echo "   pm2 restart claw-server       → 重启后端"
+echo "   pm2 stop claw-server          → 停止后端"
 echo ""
 echo -e "${CYAN}📌 下一步操作：${NC}"
 echo ""
-echo "  1. 🌐 现在就打开浏览器访问: http://47.98.204.143/"
-echo "  2. 🎮 访问 Claw: http://47.98.204.143/claw/"
+echo "  1. 🌐 打开浏览器访问: http://47.98.204.143/"
+echo "  2. 🎮 访问 Claw: http://47.98.204.143/classgame/"
+echo "  3. 🔌 测试 API: curl http://47.98.204.143/api/ping"
 echo ""
-echo "  3. 📂 如果还没有上传 Claw 构建文件，在你的电脑上执行："
+echo "  4. 📂 如果还没有上传 Claw 构建文件，在你的电脑上执行："
 echo "     cd ~/CodeBuddy/Claw"
 echo "     npm run build"
-echo "     scp -r dist/* root@47.98.204.143:/var/www/claw/"
+echo "     scp -r dist/* root@47.98.204.143:/var/www/classgame/"
 echo ""
-echo "  4. 📌 去阿里云备案中心提交备案: https://beian.aliyun.com/"
+echo "  5. 📧 配置邮箱（编辑 /opt/claw-server/.env）："
+echo "     vim /opt/claw-server/.env"
+echo "     pm2 restart claw-server"
 echo ""
-echo "  5. 🔒 备案通过后，申请 SSL 证书："
+echo "  6. 📌 去阿里云备案中心提交备案: https://beian.aliyun.com/"
+echo ""
+echo "  7. 🔒 备案通过后，申请 SSL 证书："
 echo "     apt install -y certbot python3-certbot-nginx"
 echo "     certbot --nginx -d runpingzhai.top -d www.runpingzhai.top"
-echo ""
-echo "  6. 🔄 以后更新 Claw 只需在本地电脑执行："
-echo "     npm run build && scp -r dist/* root@47.98.204.143:/var/www/claw/"
 echo ""

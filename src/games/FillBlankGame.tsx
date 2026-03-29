@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import type { GameProps } from './types'
-import type { FillBlankQuestion, GameResult } from '../types'
+import type { FillBlankQuestion, GameResult, WrongAnswer } from '../types'
 import GameHeader from './GameHeader'
 import GameResultScreen from './GameResultScreen'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -17,10 +17,11 @@ export default function FillBlankGame({ bank, game, onExit }: GameProps) {
   const [answered, setAnswered] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
   const [finished, setFinished] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [timeLeft, setTimeLeft] = useState(20)
   const [showHint, setShowHint] = useState(false)
   const [streak, setStreak] = useState(0)
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([])
 
   const currentQ = questions[currentIndex]
 
@@ -32,7 +33,7 @@ export default function FillBlankGame({ bank, game, onExit }: GameProps) {
     }
     const timer = setTimeout(() => setTimeLeft(t => t - 1), 1000)
     return () => clearTimeout(timer)
-  })
+  }, [answered, finished, timeLeft])
 
   const handleSubmit = () => {
     if (answered) return
@@ -46,6 +47,11 @@ export default function FillBlankGame({ bank, game, onExit }: GameProps) {
       setStreak(s => s + 1)
     } else {
       setStreak(0)
+      setWrongAnswers(prev => [...prev, {
+        question: currentQ.sentence,
+        userAnswer: input.trim(),
+        correctAnswer: currentQ.answer,
+      }])
     }
   }
 
@@ -69,6 +75,7 @@ export default function FillBlankGame({ bank, game, onExit }: GameProps) {
       correctCount,
       timeSpent: Math.round((Date.now() - startTime) / 1000),
       accuracy: Math.round((correctCount / questions.length) * 100),
+      wrongAnswers,
     }
     return (
       <GameResultScreen
@@ -76,7 +83,8 @@ export default function FillBlankGame({ bank, game, onExit }: GameProps) {
         gameName={gameName}
         onRestart={() => {
           setCurrentIndex(0); setScore(0); setCorrectCount(0); setInput('');
-          setAnswered(false); setIsCorrect(false); setTimeLeft(20); setShowHint(false); setStreak(0);
+          setAnswered(false); setIsCorrect(false); setTimeLeft(20); setShowHint(false); setStreak(0); setWrongAnswers([]);
+          setStartTime(Date.now());
         }}
         onExit={onExit}
       />
@@ -90,7 +98,7 @@ export default function FillBlankGame({ bank, game, onExit }: GameProps) {
     <div className="min-h-screen bg-gradient-to-br from-sky-50 to-blue-100">
       <GameHeader
         gameName={gameName}
-        icon={game.icon}
+        gameId={game.id}
         score={score}
         current={currentIndex + 1}
         total={questions.length}

@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { Heart, Lightbulb } from 'lucide-react'
 import type { GameProps } from './types'
-import type { HangmanQuestion, GameResult } from '../types'
+import type { HangmanQuestion, GameResult, WrongAnswer } from '../types'
 import GameHeader from './GameHeader'
 import GameResultScreen from './GameResultScreen'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -21,8 +22,9 @@ export default function HangmanGame({ bank, game, onExit }: GameProps) {
   const [finished, setFinished] = useState(false)
   const [roundFinished, setRoundFinished] = useState(false)
   const [roundWon, setRoundWon] = useState(false)
-  const [startTime] = useState(Date.now())
+  const [startTime, setStartTime] = useState(Date.now())
   const [streak, setStreak] = useState(0)
+  const [wrongAnswers, setWrongAnswers] = useState<WrongAnswer[]>([])
 
   const currentQ = questions[currentIndex]
   const word = currentQ.word.toUpperCase()
@@ -59,6 +61,14 @@ export default function HangmanGame({ bank, game, onExit }: GameProps) {
   }, [guessedLetters, roundFinished, word, wrongCount, streak])
 
   const handleNext = () => {
+    // 如果这一轮失败了，记录错题
+    if (!roundWon) {
+      setWrongAnswers(prev => [...prev, {
+        question: currentQ.hint,
+        userAnswer: Array.from(guessedLetters).join(', '),
+        correctAnswer: word,
+      }])
+    }
     if (currentIndex + 1 >= questions.length) {
       setFinished(true)
     } else {
@@ -77,6 +87,7 @@ export default function HangmanGame({ bank, game, onExit }: GameProps) {
       correctCount,
       timeSpent: Math.round((Date.now() - startTime) / 1000),
       accuracy: Math.round((correctCount / questions.length) * 100),
+      wrongAnswers,
     }
     return (
       <GameResultScreen
@@ -85,7 +96,8 @@ export default function HangmanGame({ bank, game, onExit }: GameProps) {
         onRestart={() => {
           setCurrentIndex(0); setScore(0); setCorrectCount(0);
           setGuessedLetters(new Set()); setWrongCount(0);
-          setRoundFinished(false); setRoundWon(false); setStreak(0);
+          setRoundFinished(false); setRoundWon(false); setStreak(0); setWrongAnswers([]);
+          setStartTime(Date.now());
         }}
         onExit={onExit}
       />
@@ -112,7 +124,7 @@ export default function HangmanGame({ bank, game, onExit }: GameProps) {
     <div className="min-h-screen bg-gradient-to-br from-slate-100 to-gray-200">
       <GameHeader
         gameName={gameName}
-        icon={game.icon}
+        gameId={game.id}
         score={score}
         current={currentIndex + 1}
         total={questions.length}
@@ -142,8 +154,8 @@ export default function HangmanGame({ bank, game, onExit }: GameProps) {
                 <p className="text-sm text-gray-400 mb-1">{t('hangman.lives')}</p>
                 <div className="flex gap-1">
                   {Array.from({ length: MAX_WRONG }).map((_, i) => (
-                    <span key={i} className={`text-lg ${i < wrongCount ? 'opacity-20' : ''}`}>
-                      ❤️
+                    <span key={i} className={`${i < wrongCount ? 'opacity-20' : ''}`}>
+                      <Heart className="text-red-500" size={18} fill={i < wrongCount ? 'none' : 'currentColor'} />
                     </span>
                   ))}
                 </div>
@@ -152,8 +164,8 @@ export default function HangmanGame({ bank, game, onExit }: GameProps) {
 
             {/* 提示 */}
             <div className="text-center">
-              <span className="text-sm bg-yellow-50 text-yellow-700 px-3 py-1 rounded-full">
-                💡 {t('game.hint')}: {currentQ.hint}
+              <span className="text-sm bg-yellow-50 text-yellow-700 px-3 py-1 rounded-full inline-flex items-center gap-1">
+                <Lightbulb size={14} /> {t('game.hint')}: {currentQ.hint}
               </span>
             </div>
 

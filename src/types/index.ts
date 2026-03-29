@@ -138,6 +138,18 @@ export interface GroupSortQuestion {
 /** 游戏状态 */
 export type GameStatus = 'idle' | 'playing' | 'paused' | 'finished';
 
+/** 错题记录 */
+export interface WrongAnswer {
+  /** 题目文本 / 描述 */
+  question: string;
+  /** 用户的答案 */
+  userAnswer: string;
+  /** 正确答案 */
+  correctAnswer: string;
+  /** 解析说明（如果有） */
+  explanation?: string;
+}
+
 /** 游戏结算数据 */
 export interface GameResult {
   score: number;
@@ -145,6 +157,8 @@ export interface GameResult {
   correctCount: number;
   timeSpent: number; // 秒
   accuracy: number;  // 百分比
+  /** 错题详情列表 */
+  wrongAnswers?: WrongAnswer[];
 }
 
 /** 判断正误题 */
